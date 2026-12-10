@@ -1,0 +1,28 @@
+{{ define "main" }}
+{{- $section := "" -}}
+{{- range site.Params.sections }}{{ if eq .key $.Section }}{{ $section = .name }}{{ end }}{{ end -}}
+<article class="post">
+  <header class="wrap post-head">
+    {{- with $section }}<a class="eyebrow" href="/{{ $.Section }}/">← {{ . }}</a>{{ end }}
+    <h1 class="display">{{ .Title }}</h1>
+    {{- if $section }}
+    <p class="post-meta">
+      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2006" }}</time>
+      {{- with .Params.place }}<span>{{ . }}</span>{{ end }}
+    </p>
+    {{- end }}
+    {{- with .Description }}<p class="post-lead">{{ . }}</p>{{ end }}
+  </header>
+  <div class="wrap prose">
+    {{ .Content }}
+    {{ partial "auto-gallery.html" . }}
+  </div>
+  {{- if $section }}
+  <nav class="wrap post-nav" aria-label="More posts">
+    {{- /* in Hugo NextInSection è il post più recente, PrevInSection il più vecchio */}}
+    {{- with .NextInSection }}<a href="{{ .RelPermalink }}"><span>Newer</span>{{ .Title }}</a>{{ else }}<span></span>{{ end }}
+    {{- with .PrevInSection }}<a class="next" href="{{ .RelPermalink }}"><span>Older</span>{{ .Title }}</a>{{ end }}
+  </nav>
+  {{- end }}
+</article>
+{{ end }}

@@ -1,3 +1,9 @@
+# Versione del design pubblicata da Netlify (letta da build.sh):
+#   rev = "v2"  nuovo design (config.v2.toml + v2/layouts)
+#   rev = "v1"  vecchio design (questo file + tema LoveIt)
+# Per tornare al vecchio design: metti "v1", committa e fai push.
+rev = "v2"
+
 baseURL = "https://www.mtotaro.com/"
 defaultContentLanguage = "en"
 title = "Matteo Totaro"

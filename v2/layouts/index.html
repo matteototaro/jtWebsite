@@ -1,0 +1,38 @@
+{{ define "main" }}
+<section class="wrap hero">
+  <h1 class="hero-name">Matteo<br>Totaro</h1>
+  <div class="hero-side">
+    <p class="hero-bio">{{ site.Params.bio }}</p>
+    <p class="hero-place">{{ site.Params.place }}</p>
+    {{- with resources.Get "images/avatar.jpg" }}
+    {{- $s := .Process "fill 360x360 Center webp q80" -}}
+    {{- $l := .Process "fill 720x720 Center webp q80" }}
+    <img class="hero-avatar" src="{{ $s.RelPermalink }}" srcset="{{ $s.RelPermalink }} 360w, {{ $l.RelPermalink }} 720w" sizes="(max-width: 700px) 160px, 240px" width="360" height="360" alt="Matteo Totaro" fetchpriority="high">
+    {{- end }}
+  </div>
+</section>
+
+<nav class="wrap index" aria-label="Sections">
+  {{- range $i, $s := site.Params.sections }}
+  {{- with site.GetPage (printf "/%s" $s.key) }}
+  <a href="{{ .RelPermalink }}">
+    <span class="index-num">0{{ add $i 1 }}</span>
+    <span class="index-name">{{ $s.name }}</span>
+    <span class="index-count">{{ len .RegularPages }}</span>
+  </a>
+  {{- end }}
+  {{- end }}
+</nav>
+
+{{- /* l'ultimo post di ogni sezione, nell'ordine del menu */}}
+<section class="wrap latest">
+  <h2 class="eyebrow">Latest</h2>
+  {{- $pages := slice -}}
+  {{- range site.Params.sections -}}
+    {{- with site.GetPage (printf "/%s" .key) -}}
+      {{- with first 1 .RegularPages.ByDate.Reverse }}{{ $pages = $pages | append (index . 0) }}{{ end -}}
+    {{- end -}}
+  {{- end }}
+  {{ partial "v2-grid.html" (dict "pages" $pages "label" true) }}
+</section>
+{{ end }}

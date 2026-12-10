@@ -1,6 +1,6 @@
 [build]
 publish = "public"
-command = "hugo --gc --minify -b $URL"
+command = "sh build.sh --gc --minify -b $URL"
 
 [context.production.environment]
 HUGO_VERSION = "0.147.8"
@@ -8,13 +8,13 @@ HUGO_ENV = "production"
 HUGO_ENABLEGITINFO = "true"
 
 [context.deploy-preview]
-command = "hugo --gc --minify --buildFuture -b $DEPLOY_PRIME_URL"
+command = "sh build.sh --gc --minify --buildFuture -b $DEPLOY_PRIME_URL"
 
 [context.deploy-preview.environment]
 HUGO_VERSION = "0.147.8"
 
 [context.branch-deploy]
-command = "hugo --gc --minify -b $DEPLOY_PRIME_URL"
+command = "sh build.sh --gc --minify -b $DEPLOY_PRIME_URL"
 
 [context.branch-deploy.environment]
 HUGO_VERSION = "0.147.8"

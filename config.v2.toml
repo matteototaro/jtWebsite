@@ -1,0 +1,101 @@
+# Proof of concept del sito v2 (nessun tema: layout in v2/layouts).
+# Prova in locale:  hugo server --config config.v2.toml
+# Il sito attuale (config.toml + LoveIt) non cambia.
+baseURL = "https://www.mtotaro.com/"
+title = "Matteo Totaro"
+defaultContentLanguage = "en"
+enableRobotsTXT = true
+disableKinds = ["taxonomy", "term"]
+
+[languages.en]
+  languageCode = "en"
+  weight = 1
+
+[params]
+  email = "tmatteos@gmail.com"
+  github = "https://github.com/matteototaro"
+  bio = "My space on the web, where creativity flows."
+  place = "Reggio Emilia, Italy"
+  # nome mostrato per ogni sezione, nell'ordine del menu
+  [[params.sections]]
+    key = "posts"
+    name = "Photos"
+    note = "Digital shots, places and trips."
+  [[params.sections]]
+    key = "analogs"
+    name = "Analog"
+    note = "Film rolls, scanned."
+  [[params.sections]]
+    key = "projects"
+    name = "Projects"
+    note = "Things I build outside work."
+
+[Permalinks]
+  posts = ":contentbasename"
+
+[markup.goldmark.renderer]
+  unsafe = true
+[markup.goldmark.extensions]
+  typographer = true
+  table = true
+  footnote = true
+  strikethrough = true
+  # formule: render hook in v2/layouts/_markup/render-passthrough.html
+  [markup.goldmark.extensions.passthrough]
+    enable = true
+    [markup.goldmark.extensions.passthrough.delimiters]
+      block = [['$$', '$$'], ['\[', '\]']]
+      inline = [['$', '$'], ['\(', '\)']]
+
+# Stessi default del sito attuale per i post a cartella (foto originali non pubblicate)
+[[cascade]]
+  [cascade.build]
+    publishResources = false
+  [cascade.target]
+    path = "{/posts/**,/analogs/**}"
+
+[outputs]
+  home = ["HTML"]
+  section = ["HTML"]
+  page = ["HTML"]
+
+# I layout v2 sostituiscono quelli del tema; shortcode e partial del sito
+# attuale (gallery-image, auto-gallery, objectify...) restano gli stessi.
+[module]
+  [[module.mounts]]
+    source = "v2/layouts"
+    target = "layouts"
+  [[module.mounts]]
+    source = "layouts/shortcodes"
+    target = "layouts/shortcodes"
+  [[module.mounts]]
+    source = "layouts/partials/auto-gallery.html"
+    target = "layouts/partials/auto-gallery.html"
+  [[module.mounts]]
+    source = "static"
+    target = "static"
+    # originali con EXIF: la v2 pubblica solo le copie WebP fatte da Hugo
+    excludeFiles = ["images/avatar.jpg", "images/selfie.jpg"]
+  [[module.mounts]]
+    source = "v2/assets"
+    target = "assets"
+  # avatar della home: ridimensionato da Hugo (WebP, senza EXIF)
+  [[module.mounts]]
+    source = "static/images/avatar.jpg"
+    target = "assets/images/avatar.jpg"
+  # foto della pagina About: ridimensionata da Hugo (WebP, senza EXIF)
+  [[module.mounts]]
+    source = "static/images/selfie.jpg"
+    target = "assets/images/selfie.jpg"
+
+# Solo per "hugo server" in locale: stessi header di netlify.toml, ma con la
+# CSP applicata davvero (non Report-Only), per vedere subito cosa si rompe.
+[server]
+  [[server.headers]]
+    for = "/**"
+    [server.headers.values]
+      X-Content-Type-Options = "nosniff"
+      X-Frame-Options = "DENY"
+      Referrer-Policy = "strict-origin-when-cross-origin"
+      Permissions-Policy = "camera=(self), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()"
+      Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://res.cloudinary.com; font-src 'self'; frame-src 'none'; connect-src 'self' https://storage.googleapis.com ws://localhost:1314; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"

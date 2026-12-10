@@ -1,0 +1,22 @@
+{{- /* Griglia di post: 3 colonne su PC, 2 su tablet, 1 su telefono.
+       Riceve una lista di pagine, oppure dict "pages" <lista> "label" true
+       per mostrare sopra il titolo la sezione (Photos / Analog / Projects). */ -}}
+{{- $pages := . -}}{{- $label := false -}}
+{{- if reflect.IsMap . }}{{ $pages = .pages }}{{ $label = .label }}{{ end -}}
+<ul class="grid">
+  {{- range $pages }}
+  {{- $p := . -}}
+  <li>
+    <a class="card" href="{{ .RelPermalink }}">
+      <span class="card-img">{{ partial "v2-cover.html" . }}</span>
+      {{- if $label }}
+      {{- range site.Params.sections }}{{ if eq .key $p.Section }}<span class="card-section">{{ .name }}</span>{{ end }}{{ end }}
+      {{- end }}
+      <span class="card-meta">
+        <span class="card-title">{{ .Title }}</span>
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2006" }}</time>
+      </span>
+    </a>
+  </li>
+  {{- end }}
+</ul>

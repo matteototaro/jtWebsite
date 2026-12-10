@@ -1,0 +1,11 @@
+{{- /* Formule LaTeX ($...$ e $$...$$) convertite in MathML durante il build:
+       nessun JavaScript né CSS esterno, i browser moderni le mostrano da soli. */ -}}
+{{- $opts := dict "output" "mathml" "displayMode" (eq .Type "block") "throwOnError" false -}}
+{{- with try (transform.ToMath .Inner $opts) -}}
+  {{- with .Err -}}
+    {{- warnf "formula non convertita in %s: %s" $.Page.File.Path . -}}
+    <code>{{ $.Inner }}</code>
+  {{- else -}}
+    {{- if eq $.Type "block" }}<div class="math-block">{{ .Value }}</div>{{ else }}{{ .Value }}{{ end -}}
+  {{- end -}}
+{{- end -}}

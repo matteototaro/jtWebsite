@@ -1,0 +1,66 @@
+{{- /*
+  Riquadro di copertina di un post: la PRIMA foto del post, ritagliata 4:5.
+  Ordine di ricerca:
+    1) post a cartella: la prima immagine della cartella (per nome file)
+    2) il primo {{< gallery-image src="..." >}} del testo
+    3) featuredImagePreview nel front matter
+  Nessuna foto: riquadro con il solo titolo.
+*/ -}}
+{{- $p := . -}}
+{{- $cloud := "https://res.cloudinary.com/matteototaro/image/upload/" -}}
+{{- $sizes := "(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw" -}}
+{{- $src := "" -}}
+{{- $srcset := "" -}}
+
+{{- with $p.Resources.ByType "image" -}}
+  {{- $img := index (sort . "Name") 0 -}}
+  {{- if ne $img.MediaType.SubType "svg" -}}
+    {{- $img = $img.Filter images.AutoOrient -}}
+    {{- $list := slice -}}
+    {{- range slice 600 900 1200 -}}
+      {{- $r := $img.Process (printf "fill %dx%d smart webp q78" . (div (mul . 5) 4)) -}}
+      {{- $list = $list | append (printf "%s %dw" $r.RelPermalink .) -}}
+      {{- if eq . 900 }}{{ $src = $r.RelPermalink }}{{ end -}}
+    {{- end -}}
+    {{- $srcset = delimit $list ", " -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $raw := "" -}}
+{{- if not $src -}}
+  {{- with findRESubmatch `(?s)gallery-image.*?src\s*=\s*"([^"]+)"` $p.RawContent 1 -}}
+    {{- $raw = index (index . 0) 1 -}}
+  {{- else -}}
+    {{- with $p.Params.featuredImagePreview -}}
+      {{- if not (strings.HasSuffix . "/") }}{{ $raw = . }}{{ end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- with $raw -}}
+  {{- $cloudSrc := "" -}}
+  {{- if strings.HasPrefix . $cloud -}}
+    {{- $cloudSrc = strings.TrimPrefix $cloud . -}}
+  {{- else if or (strings.HasPrefix . "http://") (strings.HasPrefix . "https://") (strings.HasPrefix . "/") -}}
+    {{- $src = . -}}
+  {{- else -}}
+    {{- range slice (printf "static/images/%s" .) (printf "static/%s" .) -}}
+      {{- if and (not $src) (fileExists .) }}{{ $src = replaceRE "^static/" "/" . }}{{ end -}}
+    {{- end -}}
+    {{- if not $src }}{{ $cloudSrc = . }}{{ end -}}
+  {{- end -}}
+  {{- with $cloudSrc -}}
+    {{- $list := slice -}}
+    {{- range slice 600 900 1200 -}}
+      {{- $list = $list | append (printf "%sf_auto,q_auto,c_fill,g_auto,ar_0.8,w_%d/%s %dw" $cloud . $cloudSrc .) -}}
+    {{- end -}}
+    {{- $srcset = delimit $list ", " -}}
+    {{- $src = printf "%sf_auto,q_auto,c_fill,g_auto,ar_0.8,w_900/%s" $cloud $cloudSrc -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if $src -}}
+<img src="{{ $src }}"{{ with $srcset }} srcset="{{ . }}" sizes="{{ $sizes }}"{{ end }} alt="" width="900" height="1125" loading="lazy" decoding="async">
+{{- else -}}
+<span class="card-empty" aria-hidden="true">{{ $p.Title }}</span>
+{{- end -}}

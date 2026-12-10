@@ -1,0 +1,11 @@
+{{ define "main" }}
+{{- $name := .Title -}}{{- $note := "" -}}
+{{- range site.Params.sections }}{{ if eq .key $.Section }}{{ $name = .name }}{{ $note = .note }}{{ end }}{{ end -}}
+<section class="wrap section-head">
+  <h1 class="display">{{ $name }}</h1>
+  <p class="section-note">{{ $note }}<span class="count">{{ len .RegularPages }} {{ cond (eq (len .RegularPages) 1) "post" "posts" }}</span></p>
+</section>
+<section class="wrap">
+  {{ partial "v2-grid.html" .RegularPages.ByDate.Reverse }}
+</section>
+{{ end }}

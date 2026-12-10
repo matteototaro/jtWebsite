@@ -1,0 +1,47 @@
+{{ define "main" }}
+<article class="about">
+  <header class="wrap post-head">
+    <h1 class="display">{{ .Title }}</h1>
+  </header>
+
+  <section class="wrap about-row">
+    <h2 class="about-big">{{ .Params.hello }}</h2>
+    <div class="about-text prose">{{ .Content }}</div>
+  </section>
+
+  {{- with .Params.facts }}
+  <section class="wrap about-row about-facts">
+    <h2 class="about-big">Before we start, you should know that:</h2>
+    <ul class="about-text">
+      {{- range . }}
+      <li>{{ . | markdownify }}</li>
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
+
+  {{- with .Params.photo }}
+  {{- with resources.Get .src }}
+  {{- $m := .Process "resize 900x webp q80" -}}
+  {{- $l := .Process "resize 1400x webp q80" }}
+  <figure class="wrap about-photo">
+    <img src="{{ $m.RelPermalink }}" srcset="{{ $m.RelPermalink }} 900w, {{ $l.RelPermalink }} 1400w" sizes="(max-width: 1000px) 100vw, 900px" width="{{ $m.Width }}" height="{{ $m.Height }}" alt="Matteo Totaro" loading="lazy" decoding="async">
+    {{- with $.Params.photo.caption }}<figcaption>{{ . }}</figcaption>{{ end }}
+  </figure>
+  {{- end }}
+  {{- end }}
+
+  {{- with .Params.contacts }}
+  <section class="wrap about-row about-contacts">
+    <h2 class="about-big">Say hi</h2>
+    <ul class="about-links">
+      {{- range . }}
+      <li><a href="{{ .url }}"{{ if strings.HasPrefix .url "http" }} rel="noopener"{{ end }}>{{ .name }} ↗</a></li>
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
+
+  <p class="wrap about-updated">Last update: {{ .Lastmod.Format "January 2006" }}</p>
+</article>
+{{ end }}
