@@ -1,11 +1,12 @@
 ---
-title: "MOSFET Lifetime Modeling - MSc Thesis w/ Ferrari"
+title: "MOSFET Fatigue Analysis"
+subtitle: "MOSFET Lifetime Modeling - MSc Thesis w/ Ferrari"
 date: 2024-10-17T10:00:00+02:00
 lastmod: 2026-02-17T23:30:00+02:00
 draft: false
 
 authorLink: "https://mtotaro.com/about"
-description: ""
+description: "MOSFET Lifetime Modeling - MSc Thesis w/ Ferrari"
 license: "©2026 Matteo Totaro"
 
 tags: [ "Thermal Network", "Electro-Thermal Analogy", "Lifetime Modeling", "Empirical Lifetime Model" ,"Miner's Rule", "Coffin-Manson", "Arrhenius Equation" ,"Power Cycling" ,"Failure Physics", "Norris-Landzberg"]

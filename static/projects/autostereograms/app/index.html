@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autostereograms · Matteo Totaro</title>
+<meta name="description" content="Make random-dot autostereograms (SIRDS) in your browser, and learn how they work.">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="sito.css">
+<link rel="icon" href="/favicon-32x32.png" sizes="32x32">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<header class="bar">
+  <a class="bar-name" href="/">Matteo Totaro</a>
+  <nav class="bar-nav" aria-label="Page">
+    <a class="bar-link" href="../">The story</a>
+    <a class="bar-link" href="#theory">How it works</a>
+    <button class="bar-link" id="chiudi" type="button" title="Stops the local server: then you can close the tab" hidden>Close</button>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Switch light / dark theme">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
+  </button>
+</header>
+
+<main class="wrap">
+  <div class="section-head">
+    <div>
+      <a class="eyebrow" href="/projects/">← Projects</a>
+      <h1 class="display">Autostereo&shy;grams</h1>
+    </div>
+    <p class="section-note">Random-dot pictures where a shape pops out in 3D once you relax your eyes. Everything is computed in your browser: nothing is uploaded.</p>
+  </div>
+
+  <div class="griglia">
+    <form id="form" novalidate>
+      <h2 class="blocco-titolo">Settings</h2>
+
+      <label class="campo"><span>Shape</span>
+        <select class="input" id="forma">
+          <option value="sfera">Sphere</option>
+          <option value="testo">Text</option>
+          <option value="onde">Concentric waves</option>
+          <option value="carica">Upload a depth map…</option>
+        </select>
+      </label>
+      <label class="campo" id="campo-testo" hidden><span>Text</span>
+        <input class="input" id="testo" value="HELLO" maxlength="40">
+      </label>
+      <label class="campo" id="campo-depth" hidden><span>Depth map</span>
+        <input class="input" id="depth" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif,image/avif">
+        <span class="aiuto">A greyscale image: white = near, black = background. PNG, JPEG, WEBP, BMP.</span>
+      </label>
+
+      <label class="campo"><span>Texture</span>
+        <select class="input" id="texture">
+          <option value="puntini">Black and white dots</option>
+          <option value="colori">Coloured noise</option>
+          <option value="immagine">Pattern image…</option>
+        </select>
+      </label>
+      <label class="campo" id="campo-palette" hidden><span>Palette</span>
+        <select class="input" id="palette">
+          <option value="caldo">Warm</option>
+          <option value="freddo">Cool</option>
+          <option value="vita">Ink</option>
+          <option value="notte">Night</option>
+          <option value="corallo">Coral</option>
+        </select>
+      </label>
+      <label class="campo" id="campo-pattern" hidden><span>Pattern</span>
+        <input class="input" id="pattern" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif,image/avif">
+        <span class="aiuto">Tiled across the picture. Works best when it is irregular and as wide as the background repeat (see E below).</span>
+      </label>
+
+      <div class="righe">
+        <label class="campo"><span>Width (px)</span>
+          <input class="input num" id="w" value="1200" inputmode="numeric">
+          <span class="msg-campo"></span>
+        </label>
+        <label class="campo"><span>Height (px)</span>
+          <input class="input num" id="h" value="700" inputmode="numeric">
+          <span class="msg-campo"></span>
+        </label>
+      </div>
+
+      <label class="campo"><span>Eye separation E (px)</span>
+        <input class="input num" id="e" value="240" inputmode="numeric">
+        <span class="msg-campo"></span>
+        <span class="aiuto">The distance between your eyes in screen pixels: on average 6.3 cm, about 240 px on a typical screen. It sets how often the pattern repeats. Bigger means more depth levels, but your eyes have to diverge more and the picture gets harder to see. <a href="#t-geometry">Theory</a></span>
+      </label>
+      <label class="campo"><span>Depth <span class="minuscolo">μ</span></span>
+        <input class="input num" id="mu" value="0.3333" inputmode="decimal">
+        <span class="msg-campo"></span>
+        <span class="aiuto">How deep the scene is, as a fraction of the distance between screen and background (0.05 to 0.9). About 1/3 is the recommended value; higher means stronger relief but harder to focus. <a href="#t-geometry">Theory</a></span>
+      </label>
+      <p class="calcolo" id="calcolo" aria-live="polite"></p>
+
+      <label class="campo"><span>Viewing</span>
+        <select class="input" id="modo">
+          <option value="parallela">Parallel (relaxed eyes)</option>
+          <option value="incrociata">Crossed (inverts depth)</option>
+        </select>
+        <span class="aiuto">Parallel: you look "through" the screen. Crossed: you cross your eyes in front of it; depth flips, so the shape is generated inverted. <a href="#t-crossed">Theory</a></span>
+      </label>
+      <label class="check"><input type="checkbox" id="nascoste" checked> Hidden-surface removal</label>
+      <p class="aiuto aiuto-check">Does not link points that only one eye can see (at the edges of shapes): fewer echoes and cleaner edges. <a href="#t-hidden">Theory</a></p>
+
+      <label class="campo"><span>Noise seed</span>
+        <input class="input num" id="seme" value="7" inputmode="numeric">
+        <span class="msg-campo"></span>
+        <span class="aiuto">The starting number of the texture's random generator: same seed and same settings give exactly the same picture; change it for different noise.</span>
+      </label>
+
+      <div class="azioni">
+        <button class="btn btn-primario" id="genera" type="submit">Generate</button>
+      </div>
+      <p class="nota">Limits: longest side 3000 px, 6 million pixels.</p>
+    </form>
+
+    <section aria-live="polite">
+      <h2 class="blocco-titolo">Preview</h2>
+      <div id="errore" class="riquadro-errore" hidden></div>
+      <ul id="avvisi" class="avvisi" hidden></ul>
+      <p id="stato" class="nota">Press Generate.</p>
+      <div id="vuoto" class="vuoto">The two dots at the top help you focus: relax your eyes until they become three.</div>
+      <canvas id="tela" class="anteprima" hidden aria-label="Generated autostereogram"></canvas>
+      <div class="azioni azioni-anteprima"><a class="btn btn-primario" id="scarica" hidden download="autostereogram.png">Download the picture (PNG)</a></div>
+    </section>
+  </div>
+
+  <!-- ================= THEORY ================= -->
+  <article class="teoria" id="theory">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Theory</p>
+        <h2 class="display display-medio">How it works</h2>
+      </div>
+      <p class="section-note">The formulas come from the paper by <a href="#t-sources">Thimbleby, Inglis and Witten (1994)</a>. Each section says where the idea lives in the code.</p>
+    </div>
+
+    <div class="prosa">
+      <h3 id="t-stereopsis"><span class="num">01</span> Why we see depth</h3>
+      <p>Our eyes are on average about 6.3 cm apart (<a href="https://doi.org/10.1117/12.529999">Dodgson, 2004</a>), so they see the scene from two slightly different points. A near object lands in more different positions on the two retinas than a far one. That difference is <strong>binocular disparity</strong>, and the brain turns it into depth: <strong>stereopsis</strong>.</p>
+      <ul>
+        <li><strong>Stereoscope</strong>: Charles Wheatstone described it to the Royal Society in 1838 (<a href="https://doi.org/10.1098/rstl.1838.0019">the paper</a>). Two different drawings, one per eye, and a device that shows each eye its own.</li>
+        <li><strong>Random-dot stereogram</strong> (Béla Julesz, Bell Labs: devised in 1959, <a href="https://doi.org/10.1002/j.1538-7305.1960.tb03954.x">published in 1960</a>): two images of random dots, identical except for a patch shifted by a few pixels. Seen one at a time they show nothing; seen together, the shifted patch "pops out". The brain does not need to recognise objects: it only needs to work out <em>which dot on the left matches which dot on the right</em>.</li>
+        <li><strong>Autostereogram</strong>: in 1979 Christopher Tyler, a former student of Julesz, with programmer Maureen Clarke, made the first random-dot one on an Apple II (<a href="https://doi.org/10.1117/12.19904">published in 1990</a>). It is a <em>single</em> image that already holds both views, interleaved: no device, you just have to look the right way. That is what this page makes (SIRDS, <em>single-image random-dot stereogram</em>).</li>
+        <li><strong>Magic Eye</strong>: in 1991 Tom Baccei and Cheri Smith made the first colour ones, and from 1993 the <a href="https://www.magiceye.com/">Magic Eye</a> books made them famous worldwide. In Italy they came out in 1994 as <em>L'occhio magico</em> (Pan Libri).</li>
+      </ul>
+
+      <h3 id="t-trick"><span class="num">02</span> The one-image trick</h3>
+      <p>You look "through" the screen, as if staring at a point far behind it (<strong>parallel viewing</strong>). Your eyes no longer converge on the screen but further away, so at the same moment:</p>
+      <ul>
+        <li>the left eye looks at a point on the screen, <var>L</var>;</li>
+        <li>the right eye looks at another point, <var>R</var>, a distance <var>s</var> further right.</li>
+      </ul>
+      <p>If <var>L</var> and <var>R</var> have <strong>the same colour</strong>, the brain treats them as the same point and places it where the two lines of sight cross, behind the screen. The smaller <var>s</var>, the closer that point looks. The whole algorithm boils down to this:</p>
+      <blockquote>for every point of the 3D shape, find the pair of pixels (<var>L</var>, <var>R</var>) the two eyes would use to see it, and force them to have the same colour. Everything else is random noise.</blockquote>
+      <!-- figura:riga -->
+<figure class="schema">
+<svg viewBox="0 0 600 170" role="img" aria-label="One row of pixels: each cell is tied to the one s cells to its left">
+<path d="M25 66 C25 27 201 27 201 66" fill="none" stroke="currentColor" stroke-width="1.4"/>
+<path d="M157 66 C157 32 289 32 289 66" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3"/>
+<path d="M223 66 C223 32 355 32 355 66" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3"/>
+<path d="M333 66 C333 27 509 27 509 66" fill="none" stroke="currentColor" stroke-width="1.4"/>
+<text x="102" y="18" text-anchor="middle" fill="currentColor" font-size="14" font-family="inherit">background: s = 8</text>
+<text x="278" y="18" text-anchor="middle" fill="currentColor" font-size="14" font-family="inherit">closer: s = 6</text>
+<rect x="15" y="70" width="20" height="20" fill="currentColor" stroke="currentColor" stroke-width="1"/>
+<rect x="37" y="70" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1"/>
+<rect x="59" y="70" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1"/>
+<rect x="81" y="70" width="20" height="20" fill="currentColor" stroke="currentColor" stroke-width="1"/>
+<rect x="103" y="70" width="20" height="20" fill="currentColor" stroke="currentColor" stroke-width="1"/>
+<rect x="125" y="70" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1"/>
+<rect x="147" y="70" width="20" height="20" fill="currentColor" stroke="currentColor" stroke-width="1"/>
+<rect x="169" y="70" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1"/>
+<rect x="191" y="70" width="20" height="20" fill="currentColor" stroke="currentColor" stroke-width="1"/>
+<rect x="213" y="70" width="20" height="20" fill="currentColor" stroke="currentColor" stroke-width="1"/>
+<rect x="235" y="70" width="20" height="20" fill="currentColor" stroke="currentColor" stroke-width="1"/>
+<rect x="257" y="70" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1"/>
+<rect x="279" y="70" width="20" height="20" fill="currentColor" stroke="currentColor" stroke-width="1"/>
+<rect x="301" y="70" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1"/>
+<rect x="323" y="70" width="20" height="20" fill="currentColor" stroke="currentColor" stroke-width="1"/>
+<rect x="345" y="70" width="20" height="20" fill="currentColor" stroke="currentColor" stroke-width="1"/>
+<rect x="367" y="70" width="20" height="20" fill="currentColor" stroke="currentColor" stroke-width="1"/>
+<rect x="389" y="70" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1"/>
+<rect x="411" y="70" width="20" height="20" fill="currentColor" stroke="currentColor" stroke-width="1"/>
+<rect x="433" y="70" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1"/>
+<rect x="455" y="70" width="20" height="20" fill="currentColor" stroke="currentColor" stroke-width="1"/>
+<rect x="477" y="70" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1"/>
+<rect x="499" y="70" width="20" height="20" fill="currentColor" stroke="currentColor" stroke-width="1"/>
+<rect x="521" y="70" width="20" height="20" fill="currentColor" stroke="currentColor" stroke-width="1"/>
+<rect x="543" y="70" width="20" height="20" fill="currentColor" stroke="currentColor" stroke-width="1"/>
+<rect x="565" y="70" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1"/>
+<line x1="14" y1="144" x2="586" y2="144" stroke="currentColor" stroke-width="1"/>
+<path d="M14 144 H212 V122 H410 V144" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="311.0" y="140" text-anchor="middle" fill="currentColor" font-size="14" font-family="inherit">z</text>
+</svg>
+<figcaption>Linked cells share the same colour. Where the repeat is shorter (s = 6) the eyes fuse it into a closer point; the rest of the row is free noise.</figcaption>
+</figure>
+<!-- /figura:riga -->
+
+      <h3 id="t-geometry"><span class="num">03</span> The geometry: how big is <var>s</var></h3>
+      <p class="codice">In the code: <code>separation()</code></p>
+      <ul>
+        <li><var>E</var>: the distance between the eyes, <strong>in screen pixels</strong>. 6.3 cm at about 96 dots per inch is about 240 px.</li>
+        <li><var>D</var>: the distance between the eyes and the screen.</li>
+        <li>The shape lives between two planes: the <strong>background</strong>, a distance <var>D</var> behind the screen, and the <strong>nearest plane</strong>, (1 − <var>μ</var>)·<var>D</var> behind the screen.</li>
+        <li><var>z</var> ∈ [0, 1] is the depth read from the depth map (0 = background, 1 = nearest point): a point at depth <var>z</var> sits (1 − <var>μz</var>)·<var>D</var> behind the screen.</li>
+      </ul>
+      <figure class="schema">
+        <svg viewBox="0 0 600 310" role="img" aria-label="Top view: the two eyes, the screen with points L and R a distance s apart, and the 3D point behind the screen">
+          <g fill="none" stroke="currentColor" stroke-width="1.4">
+            <line x1="40" y1="130" x2="470" y2="130"/>
+            <line x1="120" y1="50" x2="260" y2="270" stroke-dasharray="5 4"/>
+            <line x1="400" y1="50" x2="260" y2="270" stroke-dasharray="5 4"/>
+          </g>
+          <g fill="none" stroke="currentColor" stroke-width="1">
+            <line x1="120" y1="24" x2="400" y2="24"/><line x1="120" y1="19" x2="120" y2="29"/><line x1="400" y1="19" x2="400" y2="29"/>
+            <line x1="171" y1="146" x2="349" y2="146"/><line x1="171" y1="141" x2="171" y2="151"/><line x1="349" y1="141" x2="349" y2="151"/>
+            <line x1="500" y1="50" x2="500" y2="130"/><line x1="495" y1="50" x2="505" y2="50"/><line x1="495" y1="130" x2="505" y2="130"/>
+            <line x1="500" y1="130" x2="500" y2="270"/><line x1="495" y1="270" x2="505" y2="270"/>
+          </g>
+          <g fill="currentColor">
+            <circle cx="120" cy="50" r="7"/><circle cx="400" cy="50" r="7"/>
+            <circle cx="171" cy="130" r="4"/><circle cx="349" cy="130" r="4"/>
+            <circle cx="260" cy="270" r="7"/>
+          </g>
+          <g fill="currentColor" font-size="14" font-family="inherit">
+            <text x="260" y="16" text-anchor="middle" font-style="italic">E</text>
+            <text x="106" y="55" text-anchor="end">left eye</text>
+            <text x="414" y="55">right eye</text>
+            <text x="40" y="122">screen</text>
+            <text x="160" y="152" text-anchor="end" font-style="italic">L</text>
+            <text x="360" y="152" font-style="italic">R</text>
+            <text x="260" y="166" text-anchor="middle" font-style="italic">s</text>
+            <text x="512" y="95" font-style="italic">D</text>
+            <text x="512" y="205">(1 − μz)·D</text>
+            <text x="260" y="300" text-anchor="middle">3D point at depth z</text>
+          </g>
+        </svg>
+        <figcaption>Top view. The dashed lines are the lines of sight meeting at the 3D point.</figcaption>
+      </figure>
+      <p>By similar triangles, <var>s</var> is to <var>E</var> as the point–screen distance is to the point–eyes distance:</p>
+      <div class="formula">
+        <span class="gruppo"><var>s</var> / <var>E</var> = <span class="frazione"><span>(1 − <var>μz</var>)·<var>D</var></span><span><var>D</var> + (1 − <var>μz</var>)·<var>D</var></span></span></span>
+        <span class="gruppo">⟹</span>
+        <span class="gruppo"><var>s</var> = <span class="frazione"><span><var>E</var> · (1 − <var>μz</var>)</span><span>2 − <var>μz</var></span></span></span>
+      </div>
+      <p><var>D</var> cancels out: <strong>the distance from the screen does not matter</strong>, only <var>E</var> does. With the default values (<var>E</var> = 240, <var>μ</var> = 1/3):</p>
+      <table>
+        <thead><tr><th><var>z</var></th><th><var>s</var></th></tr></thead>
+        <tbody>
+          <tr><td>0 (background)</td><td>240 · 1 / 2 = <strong>120 px</strong></td></tr>
+          <tr><td>0.5</td><td>240 · (5/6) / (11/6) ≈ <strong>109 px</strong></td></tr>
+          <tr><td>1 (nearest point)</td><td>240 · (2/3) / (5/3) = <strong>96 px</strong></td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li><strong>There are few possible depths.</strong> <var>s</var> is a whole number of pixels and goes from 96 to 120: only <strong>25 distinct levels</strong>. A bigger <var>E</var> gives more levels, but the picture gets harder to fuse. The box under the settings works them out for your values.</li>
+        <li><strong><var>μ</var> is the "depth of the stage".</strong> With <var>μ</var> = 1 the nearest point would sit on the screen and <var>s</var> would drop to 0: impossible to fuse. The paper recommends about 1/3.</li>
+        <li>The <strong>two guide dots</strong> at the top are exactly the background <var>s</var> apart. When you look the right way they become three: the sign that your eyes are at the right distance.</li>
+      </ul>
+
+      <h3 id="t-constraints"><span class="num">04</span> The constraints: who must share a colour</h3>
+      <p class="codice">In the code: first loop of <code>stereogram()</code></p>
+      <p>Each row of the picture is <strong>independent</strong>, because the eyes are side by side. For every pixel <var>x</var> in the row, with its depth <var>z</var>:</p>
+      <pre><code>s     = separation(z)
+left  = x − s // 2
+right = left + s</code></pre>
+      <p>The pair is <strong>centred on <var>x</var></strong>: this is the <strong>symmetric</strong> version of the algorithm. Older versions used <code>left = x</code>, seeing the scene from one eye's point of view, with a slight distortion.</p>
+      <p>The constraint is "<code>left</code> and <code>right</code> share a colour", and constraints chain: if <var>a</var> = <var>b</var> and <var>b</var> = <var>c</var>, then <var>a</var> = <var>c</var> too. The code keeps them in a single array:</p>
+      <pre><code>same[x] = the pixel to the right of x that x is tied to   (or x itself, if it is free)</code></pre>
+      <p>Each pixel points to at most one pixel on its right, so constraints form <strong>chains ordered left to right</strong>: <var>a</var> → <var>b</var> → <var>c</var>. To add <code>left = right</code> when <code>left</code> is already tied, the loop walks the chain:</p>
+      <ul>
+        <li>if the chain already reaches <code>right</code>, the constraint is already there;</li>
+        <li>if it finds a link <code>k &lt; right</code>, it moves on (<code>left = k</code>);</li>
+        <li>if it finds a link <code>k &gt; right</code>, it <strong>inserts</strong> <code>right</code> between <code>left</code> and <code>k</code> and carries on from there.</li>
+      </ul>
+      <!-- figura:catene -->
+<figure class="schema">
+<svg viewBox="0 0 508 190" role="img" aria-label="Constraint chains: each pixel points to a single pixel on its right (same[x]). Every pixel in a chain gets the same colour, the one of its rightmost pixel; free pixels (white) get noise.">
+<defs><marker id="freccia" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+<path d="M67 88 C67 42 203 42 203 86" fill="none" stroke="currentColor" stroke-width="1.3" marker-end="url(#freccia)"/>
+<path d="M203 88 C203 42 339 42 339 86" fill="none" stroke="currentColor" stroke-width="1.3" marker-end="url(#freccia)"/>
+<path d="M339 88 C339 42 475 42 475 86" fill="none" stroke="currentColor" stroke-width="1.3" marker-end="url(#freccia)"/>
+<path d="M101 88 C101 32 237 32 237 86" fill="none" stroke="currentColor" stroke-width="1.3" marker-end="url(#freccia)" stroke-dasharray="4 3"/>
+<path d="M237 88 C237 32 373 32 373 86" fill="none" stroke="currentColor" stroke-width="1.3" marker-end="url(#freccia)" stroke-dasharray="4 3"/>
+<rect x="18" y="92" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1"/>
+<text x="33.0" y="142" text-anchor="middle" fill="currentColor" font-size="14" font-family="inherit" font-size="12">0</text>
+<rect x="52" y="92" width="30" height="30" fill="currentColor" stroke="currentColor" stroke-width="1"/>
+<text x="67.0" y="142" text-anchor="middle" fill="currentColor" font-size="14" font-family="inherit" font-size="12">1</text>
+<rect x="86" y="92" width="30" height="30" fill="var(--muted, #888)" stroke="currentColor" stroke-width="1"/>
+<text x="101.0" y="142" text-anchor="middle" fill="currentColor" font-size="14" font-family="inherit" font-size="12">2</text>
+<rect x="120" y="92" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1"/>
+<text x="135.0" y="142" text-anchor="middle" fill="currentColor" font-size="14" font-family="inherit" font-size="12">3</text>
+<rect x="154" y="92" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1"/>
+<text x="169.0" y="142" text-anchor="middle" fill="currentColor" font-size="14" font-family="inherit" font-size="12">4</text>
+<rect x="188" y="92" width="30" height="30" fill="currentColor" stroke="currentColor" stroke-width="1"/>
+<text x="203.0" y="142" text-anchor="middle" fill="currentColor" font-size="14" font-family="inherit" font-size="12">5</text>
+<rect x="222" y="92" width="30" height="30" fill="var(--muted, #888)" stroke="currentColor" stroke-width="1"/>
+<text x="237.0" y="142" text-anchor="middle" fill="currentColor" font-size="14" font-family="inherit" font-size="12">6</text>
+<rect x="256" y="92" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1"/>
+<text x="271.0" y="142" text-anchor="middle" fill="currentColor" font-size="14" font-family="inherit" font-size="12">7</text>
+<rect x="290" y="92" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1"/>
+<text x="305.0" y="142" text-anchor="middle" fill="currentColor" font-size="14" font-family="inherit" font-size="12">8</text>
+<rect x="324" y="92" width="30" height="30" fill="currentColor" stroke="currentColor" stroke-width="1"/>
+<text x="339.0" y="142" text-anchor="middle" fill="currentColor" font-size="14" font-family="inherit" font-size="12">9</text>
+<rect x="358" y="92" width="30" height="30" fill="var(--muted, #888)" stroke="currentColor" stroke-width="1"/>
+<text x="373.0" y="142" text-anchor="middle" fill="currentColor" font-size="14" font-family="inherit" font-size="12">10</text>
+<rect x="392" y="92" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1"/>
+<text x="407.0" y="142" text-anchor="middle" fill="currentColor" font-size="14" font-family="inherit" font-size="12">11</text>
+<rect x="426" y="92" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1"/>
+<text x="441.0" y="142" text-anchor="middle" fill="currentColor" font-size="14" font-family="inherit" font-size="12">12</text>
+<rect x="460" y="92" width="30" height="30" fill="currentColor" stroke="currentColor" stroke-width="1"/>
+<text x="475.0" y="142" text-anchor="middle" fill="currentColor" font-size="14" font-family="inherit" font-size="12">13</text>
+<rect x="16" y="161" width="12" height="12" fill="currentColor"/><text x="34" y="172" fill="currentColor" font-size="14" font-family="inherit" font-size="13">chain 1 → 5 → 9 → 13</text>
+<rect x="216" y="161" width="12" height="12" fill="var(--muted, #888)"/><text x="234" y="172" fill="currentColor" font-size="14" font-family="inherit" font-size="13">chain 2 → 6 → 10</text>
+<rect x="396" y="161" width="12" height="12" fill="none" stroke="currentColor"/><text x="414" y="172" fill="currentColor" font-size="14" font-family="inherit" font-size="13">free</text>
+</svg>
+<figcaption>Constraint chains: each pixel points to a single pixel on its right (same[x]). Every pixel in a chain gets the same colour, the one of its rightmost pixel; free pixels (white) get noise.</figcaption>
+</figure>
+<!-- /figura:catene -->
+      <p>This way every chain stays sorted and no constraint is lost.</p>
+
+      <h3 id="t-colouring"><span class="num">05</span> Colouring</h3>
+      <p class="codice">In the code: second loop of <code>stereogram()</code></p>
+      <p>With the constraints ready, the row is coloured <strong>right to left</strong>: a free pixel takes its colour from the texture, a tied pixel copies the one of its <code>same[x]</code>, which is further right and therefore already coloured. One pass is enough.</p>
+      <p><strong>Why random noise?</strong> The brain has to find the right pairs, and only those. With random dots, two untied pixels have unrelated colours and don't "light up". With a regular texture (stripes, checks) there would be many matching pairs by chance, and the brain could lock onto the wrong one. The <strong>seed</strong> fixes the random generator: same seed and settings, identical picture.</p>
+
+      <h3 id="t-hidden"><span class="num">06</span> Hidden surfaces</h3>
+      <p class="codice">In the code: <code>visibili()</code> (in Python <code>_visibili()</code>)</p>
+      <p>In real life some points are seen by <strong>one eye only</strong>: the edge of a near object hides a bit of background from one eye. Forcing a constraint anyway ties two pixels that nobody actually looks at together, which gives ragged edges and "echoes" of the shape.</p>
+      <p>For every point <var>x</var> at depth <var>z</var> you follow the ray towards each eye one pixel at a time (<var>t</var> = 1, 2, 3…). Moving <var>t</var> pixels sideways, the ray rises to</p>
+      <div class="formula"><var>z<sub>t</sub></var> = <var>z</var> + <var>t</var> · <span class="frazione"><span>2 · (2 − <var>μz</var>)</span><span><var>μ</var> · <var>E</var></span></span></div>
+      <!-- figura:nascoste -->
+<figure class="schema">
+<svg viewBox="0 0 600 300" role="img" aria-label="Side view. Background point x, next to a nearer surface, is seen only by the right eye: the ray towards the left eye is blocked. No constraint is set for x.">
+<rect x="180" y="190" width="120" height="80" fill="var(--tile, #ececec)" stroke="currentColor" stroke-width="1.4"/>
+<line x1="40" y1="270" x2="560" y2="270" stroke="currentColor" stroke-width="1.4"/>
+<line x1="40" y1="100" x2="560" y2="100" stroke="currentColor" stroke-width="1" stroke-dasharray="2 4"/>
+<line x1="330" y1="270" x2="400" y2="30" stroke="currentColor" stroke-width="1.4"/>
+<line x1="330" y1="270" x2="286.7" y2="190" stroke="currentColor" stroke-width="1.4"/>
+<line x1="286.7" y1="190" x2="200" y2="30" stroke="currentColor" stroke-width="1" stroke-dasharray="3 5" opacity="0.5"/>
+<path d="M279.7 183 l14 14 M293.7 183 l-14 14" stroke="var(--crit, #c8102e)" stroke-width="2.4"/>
+<circle cx="200" cy="30" r="7" fill="currentColor"/>
+<circle cx="400" cy="30" r="7" fill="currentColor"/>
+<circle cx="330" cy="270" r="6" fill="currentColor"/>
+<text x="186" y="35" text-anchor="end" fill="currentColor" font-size="14" font-family="inherit">left eye</text>
+<text x="414" y="35" fill="currentColor" font-size="14" font-family="inherit">right eye</text>
+<text x="44" y="92" fill="currentColor" font-size="14" font-family="inherit">screen</text>
+<text x="220.0" y="236" text-anchor="middle" fill="currentColor" font-size="14" font-family="inherit">near surface</text>
+<text x="44" y="290" fill="currentColor" font-size="14" font-family="inherit">background</text>
+<text x="330" y="292" text-anchor="middle" fill="currentColor" font-size="14" font-family="inherit" font-style="italic">x</text>
+<text x="274.7" y="178" text-anchor="end" fill="currentColor" font-size="14" font-family="inherit" font-size="13">blocked</text>
+<text x="365.3" y="178" fill="currentColor" font-size="14" font-family="inherit" font-size="13">clear</text>
+</svg>
+<figcaption>Side view. Background point x, next to a nearer surface, is seen only by the right eye: the ray towards the left eye is blocked. No constraint is set for x.</figcaption>
+</figure>
+<!-- /figura:nascoste -->
+      <p>If the depth at <var>x</var> − <var>t</var> or <var>x</var> + <var>t</var> is higher than the ray, a nearer surface blocks it: that eye cannot see <var>x</var>, and no constraint is set. You keep going until the ray climbs past the nearest plane (<var>z<sub>t</sub></var> ≥ 1). Pixels seen by one eye only stay free noise: that is correct, and it is why the automatic check (section 08) reconstructs them a little worse.</p>
+
+      <h3 id="t-crossed"><span class="num">07</span> Parallel and crossed viewing</h3>
+      <ul>
+        <li><strong>Parallel</strong> (relaxed eyes): the lines of sight meet <em>behind</em> the screen, and everything above holds.</li>
+        <li><strong>Crossed</strong> (crossed eyes): they meet <em>in front of</em> the screen. The left eye looks right and vice versa: disparity changes sign and <strong>depth is inverted</strong>.</li>
+      </ul>
+      <!-- figura:visione -->
+<figure class="schema">
+<svg viewBox="0 0 560 250" role="img" aria-label="With parallel viewing the lines of sight meet behind the screen, with crossed viewing in front of it: the same pair of dots gives opposite depths.">
+<text x="130" y="16" text-anchor="middle" fill="currentColor" font-size="14" font-family="inherit" font-weight="600">parallel (wall-eyed)</text>
+<line x1="20" y1="130" x2="240" y2="130" stroke="currentColor" stroke-width="1.4"/>
+<line x1="60" y1="40" x2="136.2" y2="211.5" stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 4"/>
+<circle cx="60" cy="40" r="6" fill="currentColor"/>
+<circle cx="100" cy="130" r="4" fill="currentColor"/>
+<line x1="200" y1="40" x2="123.8" y2="211.5" stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 4"/>
+<circle cx="200" cy="40" r="6" fill="currentColor"/>
+<circle cx="160" cy="130" r="4" fill="currentColor"/>
+<circle cx="130.0" cy="197.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="24" y="124" fill="currentColor" font-size="14" font-family="inherit" font-size="12">screen</text>
+<text x="130" y="244" text-anchor="middle" fill="currentColor" font-size="14" font-family="inherit" font-size="13">lines meet behind</text>
+<text x="430" y="16" text-anchor="middle" fill="currentColor" font-size="14" font-family="inherit" font-weight="600">crossed</text>
+<line x1="320" y1="130" x2="540" y2="130" stroke="currentColor" stroke-width="1.4"/>
+<line x1="360" y1="40" x2="475.6" y2="144.0" stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 4"/>
+<circle cx="360" cy="40" r="6" fill="currentColor"/>
+<circle cx="460" cy="130" r="4" fill="currentColor"/>
+<line x1="500" y1="40" x2="384.4" y2="144.0" stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 4"/>
+<circle cx="500" cy="40" r="6" fill="currentColor"/>
+<circle cx="400" cy="130" r="4" fill="currentColor"/>
+<circle cx="430.0" cy="103.0" r="6" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="324" y="124" fill="currentColor" font-size="14" font-family="inherit" font-size="12">screen</text>
+<text x="430" y="176" text-anchor="middle" fill="currentColor" font-size="14" font-family="inherit" font-size="13">lines meet in front</text>
+</svg>
+<figcaption>With parallel viewing the lines of sight meet behind the screen, with crossed viewing in front of it: the same pair of dots gives opposite depths.</figcaption>
+</figure>
+<!-- /figura:visione -->
+      <p>That is why, in crossed mode, the stereogram is generated with inverted depth (<var>z</var> → 1 − <var>z</var>): viewed cross-eyed, the shape comes towards you again.</p>
+
+      <h3 id="t-check"><span class="num">08</span> How to check it is right</h3>
+      <p class="codice">In the code: <code>decode()</code> and <code>confronta()</code> in <code>stereo.py</code>, and the tests</p>
+      <p>You do what the brain does. For every pixel and every possible separation (96 to 120 px in the example) you compare the colours of the pair, average the difference over a 7×7 window so as not to be fooled by coincidences, and the <var>s</var> with the smallest difference gives the depth. Compared with the original, the reconstructed depth has a correlation of 0.995 for the sphere and 0.999 for the waves.</p>
+      <figure class="schema trittico">
+        <img src="img/sfera.png" width="1200" height="700" alt="Autostereogram of a sphere, in black and white dots">
+        <div class="coppia">
+          <img src="img/sfera_depth.png" width="600" height="350" alt="The sphere's depth map: a shaded disc, white in the middle">
+          <img src="img/sfera_decodifica.png" width="600" height="350" alt="The depth reconstructed from the stereogram: the same disc, in steps">
+        </div>
+        <figcaption>Top: the stereogram of a sphere (try looking at it). Below, left: the starting depth map; right: the one reconstructed from the stereogram alone. The steps are the 25 possible levels, and the noisy strips at the sides are the E/2-wide edges where no pixel pairs exist.</figcaption>
+      </figure>
+      <p>This page computes everything in JavaScript, in your browser. The reference version is in Python: the tests give both the same depth and the same texture and check that the stereogram is <strong>identical pixel for pixel</strong>. It is, in every test case (690 random ones too), including odd values of E, where 120.5 has to be rounded "to even" the way numpy does. One known exception: the ready-made shapes (sphere, waves) computed in JavaScript can differ from Python in the last decimal digit; if such a point falls exactly on a separation of x.5, a few pixels move by 1 px of separation (66 pixels out of 2 million for a 1920×1080 sphere). You cannot see it.</p>
+
+      <h3 id="t-viewing"><span class="num">09</span> How to see them</h3>
+      <ul>
+        <li>Bring your face close to the screen until the picture is blurred, then move back slowly <strong>without refocusing</strong>: when the two dots become three, the shape appears.</li>
+        <li>Or stare at your own reflection in the screen, which is "behind" the screen, then shift your attention to the picture.</li>
+        <li>If the shape looks dug in instead of raised, you are crossing your eyes: choose "Crossed".</li>
+      </ul>
+
+      <h3 id="t-sources"><span class="num">10</span> Sources</h3>
+      <ul class="fonti">
+        <li>H. W. Thimbleby, S. Inglis, I. H. Witten (1994), <em>Displaying 3D images: algorithms for single-image random-dot stereograms</em>, IEEE Computer 27(10), 38–48. <a href="https://doi.org/10.1109/2.318576">DOI</a> · <a href="https://hdl.handle.net/10289/47">free copy (University of Waikato)</a>. The paper the algorithm and every formula on this page come from.</li>
+        <li>B. Julesz (1960), <em>Binocular depth perception of computer-generated patterns</em>, Bell System Technical Journal 39(5), 1125–1162. <a href="https://doi.org/10.1002/j.1538-7305.1960.tb03954.x">DOI</a></li>
+        <li>C. W. Tyler, M. B. Clarke (1990), <em>Autostereogram</em>, Proc. SPIE 1256, Stereoscopic Displays and Applications, 182 ff. <a href="https://doi.org/10.1117/12.19904">DOI</a></li>
+        <li>C. Wheatstone (1838), <em>Contributions to the physiology of vision. Part the first. On some remarkable, and hitherto unobserved, phenomena of binocular vision</em>, Philosophical Transactions of the Royal Society 128, 371–394. <a href="https://doi.org/10.1098/rstl.1838.0019">DOI</a></li>
+        <li>N. A. Dodgson (2004), <em>Variation and extrema of human interpupillary distance</em>, Proc. SPIE 5291, 36–46. <a href="https://doi.org/10.1117/12.529999">DOI</a> · <a href="https://openaccess.wgtn.ac.nz/articles/conference_contribution/Variation_and_extrema_of_human_interpupillary_distance/12685814">free copy</a>. The source of the 6.3 cm average eye separation.</li>
+        <li>N.E. Thing Enterprises (1993), <em>Magic Eye: A New Way of Looking at the World</em>, Andrews and McMeel. <a href="https://www.magiceye.com/">magiceye.com</a>. Italian edition: <em>L'occhio magico. Illusioni a 3 dimensioni</em>, vol. 1, Pan Libri, Milan 1994 (ISBN 978-88-7217-075-5).</li>
+        <li>Wikipedia, for an overview: <a href="https://en.wikipedia.org/wiki/Autostereogram">Autostereogram</a>.</li>
+      </ul>
+    </div>
+  </article>
+</main>
+
+<footer class="foot">
+  <span>Symmetric SIRDS · Thimbleby, Inglis and Witten (1994)</span>
+  <span>Computed in your browser, nothing is uploaded</span>
+</footer>
+
+<script src="stereo.js"></script>
+<script>
+'use strict';
+Stereo.lingua = 'en';
+const $ = (id) => document.getElementById(id);
+const LIMITI = {
+  w: { min: 40, max: 3000, intero: true, nome: 'Width' },
+  h: { min: 50, max: 3000, intero: true, nome: 'Height' },
+  e: { min: 20, max: 1000, intero: true, nome: 'E' },
+  mu: { min: 0.05, max: 0.9, intero: false, nome: 'mu' },
+  seme: { min: 0, max: 4294967295, intero: true, nome: 'Seed' },
+};
+const MAX_FILE = 30000000;             // bytes per uploaded image
+const MAX_PIXEL_CARICATA = 40000000;   // same as the Python version
+let urlAttuale = null;
+
+// ---------- fields ----------
+function aggiornaCampi() {
+  $('campo-testo').hidden = $('forma').value !== 'testo';
+  $('campo-depth').hidden = $('forma').value !== 'carica';
+  $('campo-palette').hidden = $('texture').value !== 'colori';
+  $('campo-pattern').hidden = $('texture').value !== 'immagine';
+}
+$('forma').addEventListener('change', aggiornaCampi);
+$('texture').addEventListener('change', aggiornaCampi);
+aggiornaCampi();
+
+// Number check: returns the value, or null (and the field turns red).
+function leggiNumero(id) {
+  const el = $(id), lim = LIMITI[id], msg = el.parentElement.querySelector('.msg-campo');
+  const t = el.value.trim().replace(',', '.');
+  const re = lim.intero ? /^[+]?\d+$/ : /^[+]?(\d+\.?\d*|\.\d+)$/;
+  let errore = '', v = null;
+  if (!t) errore = 'missing value';
+  else if (!re.test(t)) errore = `"${el.value}" is not a${lim.intero ? ' whole' : ''} number`;
+  else {
+    v = Number(t);
+    if (!Number.isFinite(v)) errore = 'invalid number';
+    else if (v < lim.min || v > lim.max) errore = `must be between ${lim.min} and ${lim.max}`;
+  }
+  el.classList.toggle('errato', !!errore);
+  el.setAttribute('aria-invalid', errore ? 'true' : 'false');
+  msg.textContent = errore;
+  return errore ? null : v;
+}
+
+// The numbers that matter for E and mu, recomputed on every change.
+function aggiornaCalcolo() {
+  const e = leggiNumero('e'), mu = leggiNumero('mu');
+  if (e === null || mu === null) { $('calcolo').textContent = ''; return; }
+  // crossed viewing inverts depth: the background is at z = 1 (as for the guide dots)
+  const incr = $('modo').value === 'incrociata';
+  const sSfondo = Stereo.separation(incr ? 1 : 0, e, mu), sVicino = Stereo.separation(incr ? 0 : 1, e, mu);
+  $('calcolo').innerHTML =
+    `With these values the background repeats every <strong>${sSfondo} px</strong> and the nearest point every ` +
+    `<strong>${sVicino} px</strong>: <strong>${Math.abs(sSfondo - sVicino) + 1} distinct</strong> depth levels.`;
+}
+$('modo').addEventListener('change', aggiornaCalcolo);
+Object.keys(LIMITI).forEach((id) => $(id).addEventListener('input', () => {
+  leggiNumero(id);
+  if (id === 'e' || id === 'mu') aggiornaCalcolo();
+}));
+
+function mostraErrore(testo) {
+  $('errore').textContent = testo;
+  $('errore').hidden = !testo;
+}
+
+// ---------- uploaded images (decoded by the browser) ----------
+async function apriImmagine(input, nome) {
+  const f = input.files && input.files[0];
+  if (!f) throw new Error(`${nome}: choose a file`);
+  if (f.size > MAX_FILE) throw new Error(`${nome}: file too large (at most ${MAX_FILE / 1e6} MB)`);
+  let bmp;
+  try {
+    bmp = await createImageBitmap(f, { imageOrientation: 'from-image' });
+  } catch (e) {
+    throw new Error(`${nome}: the browser cannot read this file as an image (use PNG, JPEG or WEBP)`);
+  }
+  if (bmp.width * bmp.height > MAX_PIXEL_CARICATA) {
+    bmp.close();
+    throw new Error(`${nome}: image too large (${bmp.width}x${bmp.height}, at most ${MAX_PIXEL_CARICATA / 1e6} million pixels)`);
+  }
+  return bmp;
+}
+
+function tela(w, h) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  return [c, c.getContext('2d', { willReadFrequently: true })];
+}
+
+// Uploaded depth map -> Float64Array in [0, 1] (white = near). Every correction becomes a warning.
+function depthDaImmagine(bmp, w, h, avvisi) {
+  const [, c0] = tela(bmp.width, bmp.height);
+  c0.drawImage(bmp, 0, 0);
+  const orig = c0.getImageData(0, 0, bmp.width, bmp.height).data;
+  let colore = false, trasparente = false;
+  for (let i = 0; i < orig.length; i += 4) {
+    if (orig[i] !== orig[i + 1] || orig[i + 1] !== orig[i + 2]) colore = true;
+    if (orig[i + 3] !== 255) trasparente = true;
+    if (colore && trasparente) break;
+  }
+  if (colore) avvisi.push('colour depth map: converted to greyscale');
+  if (trasparente) avvisi.push('transparent parts of the depth map became background');
+  if (bmp.width !== w || bmp.height !== h) avvisi.push(`depth map ${bmp.width}x${bmp.height} resized to ${w}x${h}`);
+  const [, c] = tela(w, h);
+  c.fillStyle = '#000';                         // transparent = background
+  c.fillRect(0, 0, w, h);
+  c.imageSmoothingQuality = 'high';
+  c.drawImage(bmp, 0, 0, w, h);
+  const px = c.getImageData(0, 0, w, h).data;
+  const d = new Float64Array(w * h);
+  let min = 1, max = 0;
+  for (let i = 0; i < w * h; i++) {
+    // same greyscale conversion as Pillow (ITU-R 601)
+    const g = (px[4 * i] * 19595 + px[4 * i + 1] * 38470 + px[4 * i + 2] * 7471 + 0x8000) >> 16;
+    d[i] = g / 255;
+    if (d[i] < min) min = d[i];
+    if (d[i] > max) max = d[i];
+  }
+  if (max - min < 1e-6) avvisi.push('the depth map is flat: no shape will show in the stereogram');
+  return d;
+}
+
+// Raised text: the font shrinks until the text fits in 90% of the width.
+async function depthTesto(w, h, testo, profondita = 0.8) {
+  testo = testo.trim();
+  if (!testo) throw new Error('Text: it is empty');
+  if ([...testo].length > 40) throw new Error('Text: too long (at most 40 characters)');
+  try { await document.fonts.load('700 100px Inter', testo); } catch (e) { /* fallback font */ }
+  const [, c] = tela(w, h);
+  c.fillStyle = '#000';
+  c.fillRect(0, 0, w, h);
+  let size = Math.floor(h * 0.4), m;
+  for (;;) {
+    c.font = `700 ${size}px Inter, "Inter Fallback", Arial, sans-serif`;
+    m = c.measureText(testo);
+    const bw = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
+    const bh = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+    if ((bw <= 0.9 * w && bh <= 0.8 * h) || size <= 8) break;
+    size = Math.floor(size * 0.9);
+  }
+  c.fillStyle = '#fff';
+  c.textAlign = 'left';
+  c.textBaseline = 'alphabetic';
+  const x = w / 2 - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2;
+  const y = h / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+  c.fillText(testo, x, y);
+  const px = c.getImageData(0, 0, w, h).data;
+  const d = new Float64Array(w * h);
+  for (let i = 0; i < w * h; i++) d[i] = px[4 * i] / 255 * profondita;
+  return d;
+}
+
+// Pattern: only the part that fits in the picture is needed (tiling uses x % width).
+function patternDaImmagine(bmp, w, h, s0, avvisi) {
+  if (bmp.width > s0) {
+    avvisi.push(`the pattern is ${bmp.width} px wide, more than the background repeat (${s0} px): ` +
+                `only a strip of it will be used; a ${s0} px wide pattern works better`);
+  }
+  const pw = Math.min(bmp.width, w), ph = Math.min(bmp.height, h);
+  const [, c] = tela(pw, ph);
+  c.drawImage(bmp, 0, 0);
+  const rgba = c.getImageData(0, 0, pw, ph).data;
+  for (let i = 3; i < rgba.length; i += 4) {
+    if (rgba[i] !== 255) { avvisi.push('the pattern has transparent parts: they become black'); break; }
+  }
+  return { rgba, pw, ph };
+}
+
+// ---------- computing in the Worker ----------
+// If the Worker fails to load or breaks, pending requests end with an error and the Worker
+// is recreated on the next request: the page never stays "computing" forever.
+// Past MAX_ATTESA_MS (the measured worst case is ~9 s) it is considered stuck.
+const MAX_ATTESA_MS = 120000;
+const inAttesa = new Map();
+let worker = null, prossimoId = 1;
+function chiudiAttese(messaggio) {
+  for (const fine of inAttesa.values()) fine({ errore: messaggio });
+  inAttesa.clear();
+}
+function scartaWorker(messaggio) {
+  if (worker) worker.terminate();
+  worker = null;
+  chiudiAttese(messaggio);
+}
+function prendiWorker() {
+  if (worker) return worker;
+  worker = new Worker('stereo-worker.js');
+  worker.onmessage = (ev) => {
+    const fine = inAttesa.get(ev.data.id);
+    if (fine) { inAttesa.delete(ev.data.id); fine(ev.data); }
+  };
+  worker.onerror = (ev) => {
+    ev.preventDefault();
+    scartaWorker(`computing error: ${ev.message || 'the computation could not start'}`);
+  };
+  return worker;
+}
+function calcola(param, trasferiti) {
+  return new Promise((fine) => {
+    const id = prossimoId++;
+    const timer = setTimeout(() => scartaWorker('the computation did not answer (out of memory?): try a smaller picture'), MAX_ATTESA_MS);
+    inAttesa.set(id, (r) => { clearTimeout(timer); fine(r); });
+    prendiWorker().postMessage(Object.assign({ id }, param), trasferiti);
+  });
+}
+
+function disegnaPuntini(ctx, w, e, mu, incrociata) {
+  const p = Stereo.puntiniGuida(w, e, mu, incrociata);
+  for (const cx of p.cx) {
+    ctx.beginPath();
+    ctx.arc(cx, p.cy, p.r - 1, 0, 2 * Math.PI);
+    ctx.fillStyle = '#000';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#fff';
+    ctx.stroke();
+  }
+}
+
+$('form').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  mostraErrore('');
+  $('avvisi').hidden = true;
+  const v = {};
+  for (const id of Object.keys(LIMITI)) v[id] = leggiNumero(id);
+  if (Object.values(v).some((x) => x === null)) {
+    mostraErrore('Fix the fields in red: the picture was not generated.');
+    return;
+  }
+  const { w, h, e, mu, seme } = v;
+  const forma = $('forma').value, tex = $('texture').value, incrociata = $('modo').value === 'incrociata';
+  const avvisi = [];
+  $('genera').disabled = true;
+  $('scarica').hidden = true;               // comes back only with the new picture
+  $('stato').textContent = 'Computing…';
+  const t0 = performance.now();
+  try {
+    Stereo.controllaParametri(w, h, e, mu);
+    const param = { lingua: Stereo.lingua, w, h, e, mu, seme, incrociata, nascoste: $('nascoste').checked, texture: tex, palette: $('palette').value };
+    const trasferiti = [];
+    if (forma === 'sfera' || forma === 'onde') param.forma = forma;
+    else {
+      if (forma === 'testo') param.depth = await depthTesto(w, h, $('testo').value);
+      else {
+        const bmp = await apriImmagine($('depth'), 'Depth map');
+        try { param.depth = depthDaImmagine(bmp, w, h, avvisi); } finally { bmp.close(); }
+      }
+      trasferiti.push(param.depth.buffer);
+    }
+    if (tex === 'immagine') {
+      const bmp = await apriImmagine($('pattern'), 'Pattern');
+      try {
+        param.pattern = patternDaImmagine(bmp, w, h, Stereo.separation(incrociata ? 1 : 0, e, mu), avvisi);
+      } finally { bmp.close(); }
+      trasferiti.push(param.pattern.rgba.buffer);
+    }
+    const r = await calcola(param, trasferiti);
+    if (r.errore) throw new Error(r.errore);
+
+    const canvas = $('tela');
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.putImageData(new ImageData(r.rgba, w, h), 0, 0);
+    disegnaPuntini(ctx, w, e, mu, incrociata);
+    canvas.hidden = false;
+    $('vuoto').hidden = true;
+
+    const blob = await new Promise((ok) => canvas.toBlob(ok, 'image/png'));
+    if (!blob) throw new Error('the picture was computed but the browser cannot save it as PNG');
+    if (urlAttuale) URL.revokeObjectURL(urlAttuale);
+    urlAttuale = URL.createObjectURL(blob);
+    $('scarica').href = urlAttuale;
+    $('scarica').download = `autostereogram_${forma}_${w}x${h}.png`;
+    $('scarica').hidden = false;
+
+    $('avvisi').replaceChildren(...avvisi.map((a) => Object.assign(document.createElement('li'), { textContent: a })));
+    $('avvisi').hidden = avvisi.length === 0;
+    const sec = ((performance.now() - t0) / 1000).toFixed(2);
+    $('stato').textContent = `Done in ${sec} s (computing ${Math.round(r.ms)} ms) · ${w}×${h} · lossless PNG`;
+  } catch (e) {
+    mostraErrore(e.message);
+    $('stato').textContent = $('tela').hidden ? '' : 'The previous picture is still below.';
+  } finally {
+    $('genera').disabled = false;
+  }
+});
+
+// ---------- closing (only when the page is served by the local app) ----------
+if (location.hostname === '127.0.0.1' && /^\/(index(\.en)?\.html)?$/.test(location.pathname)) {   // solo l'app locale serve la pagina alla radice
+  $('chiudi').hidden = false;
+  $('chiudi').addEventListener('click', async () => {
+    try { await fetch('/api/chiudi', { method: 'POST', headers: { 'X-App': '1' } }); } catch (e) { /* already closed */ }
+    document.querySelector('.griglia').innerHTML = '<div><h2 class="blocco-titolo">Server closed</h2><p class="nota">You can close this tab. To reopen: <code>uv run app.py</code></p></div>';
+  });
+}
+
+// light/dark theme: same logic as the website (choice saved in localStorage)
+document.querySelector('.theme-toggle').addEventListener('click', () => {
+  const root = document.documentElement;
+  const scuro = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme = scuro ? 'light' : 'dark';
+  try { localStorage.setItem('theme', root.dataset.theme); } catch (e) { /* storage unavailable */ }
+});
+aggiornaCalcolo();
+</script>
+</body>
+</html>
