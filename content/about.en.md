@@ -10,9 +10,8 @@ layout: about
 # Il testo sotto il front matter è il paragrafo principale.
 hello: "Hi, I'm Matteo."
 facts:
-  - "I run a homelab on three recovered laptops, and I like bringing old hardware back to life."
-  - "I'm training for a half marathon, I take photos, and I hold a scuba diving licence."
-  - "Live music is my weak spot: Four Tet, Fred again&#46;&#46;, Lucio Corsi. For laughs, Luca Ravenna and Ricky Gervais."
+  - "I run a self-hosted linux homelab (Proxmox) on a few recovered laptops, and I like bringing old hardware back to life."
+  - "I’m training for a half marathon, I take lots of photos, and I hold a scuba diving licence."
 photo:
   src: "images/selfie.jpg"
   caption: "Selfie in a beach house near Cardiff, Wales (November 2016)"
