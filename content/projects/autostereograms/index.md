@@ -1,17 +1,19 @@
 ---
 title: "Autostereograms"
 date: 2026-12-08T20:00:00+01:00
-lastmod: 2026-12-08T20:00:00+01:00
+lastmod: 2026-12-13T12:00:00+01:00
 draft: false
 author: "Matteo Totaro"
 authorLink: "https://mtotaro.com/about"
 description: "The pictures from L'occhio magico, rebuilt from scratch: a generator that runs in your browser, and how it works."
 license: "©2026 Matteo Totaro"
 
-keywords: ["autostereogram", "SIRDS", "magic eye", "stereogram", "javascript", "python"]
-tags: ["javascript", "python", "graphics"]
+keywords: ["autostereogram", "SIRDS", "magic eye", "stereogram", "javascript"]
+tags: ["javascript", "graphics"]
 
 toc: false
+lightgallery: true
+autoGallery: false
 linkToMarkdown: false
 share:
   enable: false
@@ -20,35 +22,41 @@ share:
 When I was a kid I used to read *L'occhio magico*, the Italian edition of the *Magic Eye* books: pages full of colourful noise that, if you stared at them the right way, suddenly turned into a 3D shape floating in front of the paper. I never knew how they were made.
 <!-- Matteo: qui puoi aggiungere un tuo ricordo (quale immagine ti piaceva, chi te lo aveva regalato...). -->
 
-So I built my own generator, and then I went back to the original paper to understand every step.
+Now I know, and I have a generator of my own.
 
-**[Try it: make your own autostereogram →](/projects/autostereograms/app/)**
+**[Make your own autostereogram →](/projects/autostereograms/app/)**
 
-It runs entirely in your browser: pick a shape (a sphere, some text, waves, or your own depth map), a texture, and press Generate. Nothing is uploaded anywhere. Below the generator there is the full explanation, with figures, of how it works.
+> **Made with the help of Claude.** The code, the figures, the explanation and this post were written together with Claude, Anthropic's AI assistant.
 
-![A random-dot autostereogram of a sphere. Relax your eyes and look through the screen until the two dots at the top become three.](02-sphere.png)
+Pick a shape (a sphere, some text, waves, or your own depth map), pick a texture and press Generate. When you like the result, download it as a PNG. Everything happens in your browser: nothing is uploaded anywhere.
 
-*Try this one: look "through" the screen as if you were staring at something far behind it, until the two dots at the top become three. A sphere should come out of the noise.*
+![A random-dot autostereogram of a sphere](02-sphere.png "A sphere is hidden in here.")
 
-## The idea in one sentence
+*To see it, look through the screen, as if you were staring at something far behind it, until the two dots at the top become three. Then wait: a sphere should come out of the noise.*
 
-When you look through the picture, your left eye and your right eye land on two different points of the screen. If those two points have the same colour, your brain fuses them into a single point *behind* the screen, and the closer the two points are, the nearer that point looks. An autostereogram is a picture of random dots where, for every point of the hidden shape, the right pair of pixels has been forced to share a colour. Everything else is noise.
+## How it works
 
-The algorithm I used is the symmetric one from *Displaying 3D images: algorithms for single-image random-dot stereograms* by Thimbleby, Inglis and Witten (IEEE Computer, 1994). A few things I did not expect:
+Your eyes are a few centimetres apart, so each one sees the world from a slightly different place. Your brain compares the two views and gets depth out of the difference.
 
-- **The distance from the screen does not matter.** In the formula for how far apart the two pixels must be, it cancels out: only the distance between your eyes counts (about 6.3 cm on average, roughly 240 pixels on a normal screen).
-- **There are very few depth levels.** With the usual settings the two pixels of a pair are between 96 and 120 pixels apart, and since that is a whole number, the picture can only show 25 different depths.
-- **Some points must be left alone.** Next to the edge of a near object, a bit of the background is visible to one eye only. If you tie those pixels together anyway you get ghostly echoes of the shape, so the algorithm follows the line of sight from each point to each eye and skips the points that are hidden.
+An autostereogram plays with that. When you look *through* the picture, your left eye and your right eye land on two different points of it. If those two points have the same colour, your brain takes them for a single point that sits behind the screen. The closer together they are, the nearer that point looks.
 
-The [explanation on the generator page](/projects/autostereograms/app/#theory) goes through all of this step by step, with diagrams.
+So the recipe is: for every point of the hidden shape, work out which two pixels your eyes would land on, and give them the same colour. Everything else is random noise.
 
-## From Python to the browser
+The method comes from a 1994 paper by Thimbleby, Inglis and Witten. Three things I did not expect:
 
-I first wrote it in Python, as a small app that runs on my PC. To put it on this site, which is just static pages, I translated it to JavaScript so it runs in the visitor's browser, in a background worker. It also got about ten times faster: a 1200×700 picture takes around 0.2 seconds instead of 2.
+- **It doesn't matter how far you sit from the screen.** The distance cancels out of the formula. What counts is the distance between your eyes, about 6.3 cm on average.
+- **There are only a few levels of depth.** With the usual settings the two matching pixels are between 96 and 120 pixels apart. They can only be a whole number of pixels apart, so the picture has 25 depths and no more.
+- **Some points must be left alone.** Next to the edge of a near object, a bit of background is visible to one eye only. If you match those pixels anyway, ghostly echoes of the shape appear around it.
 
-I wanted to be sure the translation was exact, so the tests feed the same depth map and the same noise to both versions and compare the results pixel by pixel. They match. The detail that mattered most was a funny one: numpy rounds 120.5 to 120 ("round half to even"), while JavaScript's `Math.round` gives 121. With an odd eye distance that single rounding changes thousands of pixels. The only remaining difference is in the ready-made shapes: the browser's `Math.hypot` can disagree with numpy in the last decimal digit, which very rarely moves a pixel by one step of depth. You cannot see it.
+The [full explanation](/projects/autostereograms/app/#theory), with formulas and diagrams, is below the generator.
 
-To check that a stereogram is actually right without staring at it, the tests do what the brain does: for every pixel they search for the pair distance where the colours match best, and rebuild the depth map from the picture alone. For the sphere, the rebuilt depth has a correlation of 0.995 with the original.
+## Checking it without staring
+
+I can't judge every picture by crossing my eyes at it, so there is a test that does what the brain does. For each pixel it looks for the distance at which the colours match best, and from that it rebuilds the hidden shape using the picture alone. For the sphere, the rebuilt shape and the original one have a correlation of 0.995, where 1 would be a perfect match.
+
+Here is one more to try. This time it is not a sphere:
+
+![A random-dot autostereogram with a hidden text](01-cover.png "Can you read it?")
 
 <!-- Matteo: quando il repository GitHub esiste, aggiungi qui il link al codice. -->
 

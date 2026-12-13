@@ -267,3 +267,5 @@ canvas.anteprima { display: block; }
 .trittico .coppia { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
 a.eyebrow, .bar-name { text-decoration: none; }
 .azioni-anteprima { margin-top: 14px; }
+/* su schermo grande la pagina è ridotta del 13%; sul telefono resta a misura piena, per leggere bene */
+@media (min-width: 901px) { html { zoom: 0.87; } }

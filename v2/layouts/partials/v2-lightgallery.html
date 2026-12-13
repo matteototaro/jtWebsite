@@ -1,0 +1,16 @@
+{{- /*
+  Foto a tutto schermo (lightgallery). Incluso da single.html solo nelle pagine
+  che hanno almeno un <a class="lightgallery">: il resto del sito non lo carica.
+  Senza JavaScript il link apre comunque la foto grande.
+*/ -}}
+{{- $lib := "lib/lightgallery/" -}}
+{{- (resources.Get (print $lib "images/loading.gif")).Publish -}}
+{{- range resources.Match (print $lib "fonts/*") }}{{ .Publish }}{{ end -}}
+{{- with resources.Get (print $lib "css/lightgallery-bundle.min.css") | fingerprint }}
+<link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+{{- end }}
+{{- range slice (print $lib "lightgallery.min.js") (print $lib "plugins/thumbnail/lg-thumbnail.min.js") (print $lib "plugins/zoom/lg-zoom.min.js") "gallery.js" }}
+{{- with resources.Get . | fingerprint }}
+<script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
+{{- end }}
+{{- end }}

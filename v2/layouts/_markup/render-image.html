@@ -1,0 +1,11 @@
+{{- /* Immagini Markdown ![testo](file "didascalia"): si aprono in lightgallery.
+       Il file resta quello originale, senza ricompressione (gli autostereogrammi
+       si rovinano se i pixel cambiano). */ -}}
+{{- $src := .Destination | safeURL -}}
+{{- $w := 0 }}{{ $h := 0 -}}
+{{- with .Page.Resources.Get .Destination -}}
+  {{- $src = .RelPermalink -}}
+  {{- if ne .MediaType.SubType "svg" }}{{ $w = .Width }}{{ $h = .Height }}{{ end -}}
+{{- end -}}
+<a class="lightgallery" href="{{ $src }}" data-thumbnail="{{ $src }}" data-sub-html="{{ .Title }}"><img src="{{ $src }}" alt="{{ .PlainText }}"{{ if $w }} width="{{ $w }}" height="{{ $h }}"{{ end }} loading="lazy" decoding="async"></a>
+{{- /**/ -}}

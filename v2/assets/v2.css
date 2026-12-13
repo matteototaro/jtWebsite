@@ -304,9 +304,13 @@ img { max-width: 100%; height: auto; display: block; }
 .prose code { font-size: 0.88em; }
 .prose blockquote { margin: 1.5em 0; padding-left: 18px; border-left: 2px solid var(--line); color: var(--muted); }
 
+/* blockquote: il grassetto resta leggibile anche nel testo grigio */
+.prose blockquote strong { color: var(--fg); }
+
 /* foto (shortcode gallery-image e post a cartella) */
 .gallery-figure { margin: 0 0 clamp(24px, 4vw, 56px); }
 .gallery-figure a { display: block; }
+.prose p > a.lightgallery { display: block; width: fit-content; }
 .gallery-figure img {
   width: 100%;
   height: auto;

@@ -331,7 +331,7 @@ right = left + s</code></pre>
       <p><strong>Why random noise?</strong> The brain has to find the right pairs, and only those. With random dots, two untied pixels have unrelated colours and don't "light up". With a regular texture (stripes, checks) there would be many matching pairs by chance, and the brain could lock onto the wrong one. The <strong>seed</strong> fixes the random generator: same seed and settings, identical picture.</p>
 
       <h3 id="t-hidden"><span class="num">06</span> Hidden surfaces</h3>
-      <p class="codice">In the code: <code>visibili()</code> (in Python <code>_visibili()</code>)</p>
+      <p class="codice">In the code: <code>visibili()</code></p>
       <p>In real life some points are seen by <strong>one eye only</strong>: the edge of a near object hides a bit of background from one eye. Forcing a constraint anyway ties two pixels that nobody actually looks at together, which gives ragged edges and "echoes" of the shape.</p>
       <p>For every point <var>x</var> at depth <var>z</var> you follow the ray towards each eye one pixel at a time (<var>t</var> = 1, 2, 3…). Moving <var>t</var> pixels sideways, the ray rises to</p>
       <div class="formula"><var>z<sub>t</sub></var> = <var>z</var> + <var>t</var> · <span class="frazione"><span>2 · (2 − <var>μz</var>)</span><span><var>μ</var> · <var>E</var></span></span></div>
@@ -409,7 +409,7 @@ right = left + s</code></pre>
         </div>
         <figcaption>Top: the stereogram of a sphere (try looking at it). Below, left: the starting depth map; right: the one reconstructed from the stereogram alone. The steps are the 25 possible levels, and the noisy strips at the sides are the E/2-wide edges where no pixel pairs exist.</figcaption>
       </figure>
-      <p>This page computes everything in JavaScript, in your browser. The reference version is in Python: the tests give both the same depth and the same texture and check that the stereogram is <strong>identical pixel for pixel</strong>. It is, in every test case (690 random ones too), including odd values of E, where 120.5 has to be rounded "to even" the way numpy does. One known exception: the ready-made shapes (sphere, waves) computed in JavaScript can differ from Python in the last decimal digit; if such a point falls exactly on a separation of x.5, a few pixels move by 1 px of separation (66 pixels out of 2 million for a 1920×1080 sphere). You cannot see it.</p>
+      <p>This page computes everything in your browser, in JavaScript: no picture leaves your computer.</p>
 
       <h3 id="t-viewing"><span class="num">09</span> How to see them</h3>
       <ul>
@@ -417,6 +417,8 @@ right = left + s</code></pre>
         <li>Or stare at your own reflection in the screen, which is "behind" the screen, then shift your attention to the picture.</li>
         <li>If the shape looks dug in instead of raised, you are crossing your eyes: choose "Crossed".</li>
       </ul>
+
+      <p><strong>Made with the help of Claude.</strong> The code, the figures and this explanation were written together with Claude, Anthropic's AI assistant.</p>
 
       <h3 id="t-sources"><span class="num">10</span> Sources</h3>
       <ul class="fonti">
@@ -450,7 +452,7 @@ const LIMITI = {
   seme: { min: 0, max: 4294967295, intero: true, nome: 'Seed' },
 };
 const MAX_FILE = 30000000;             // bytes per uploaded image
-const MAX_PIXEL_CARICATA = 40000000;   // same as the Python version
+const MAX_PIXEL_CARICATA = 40000000;
 let urlAttuale = null;
 
 // ---------- fields ----------

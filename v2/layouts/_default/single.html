@@ -1,5 +1,8 @@
 {{ define "main" }}
 {{- $section := "" -}}
+{{- /* autoGallery: false nel front matter = le immagini della cartella sono già nel testo */ -}}
+{{- $body := .Content -}}
+{{- if ne .Params.autoGallery false }}{{ $body = printf "%s%s" .Content (partial "auto-gallery.html" .) | safeHTML }}{{ end -}}
 {{- range site.Params.sections }}{{ if eq .key $.Section }}{{ $section = .name }}{{ end }}{{ end -}}
 <article class="post">
   <header class="wrap post-head">
@@ -14,8 +17,7 @@
     {{- with .Description }}<p class="post-lead">{{ . }}</p>{{ end }}
   </header>
   <div class="wrap prose">
-    {{ .Content }}
-    {{ partial "auto-gallery.html" . }}
+    {{ $body }}
   </div>
   {{- if $section }}
   <nav class="wrap post-nav" aria-label="More posts">
@@ -25,4 +27,5 @@
   </nav>
   {{- end }}
 </article>
+{{- if in $body `class="lightgallery"` }}{{ partial "v2-lightgallery.html" . }}{{ end }}
 {{ end }}

@@ -79,6 +79,10 @@ disableKinds = ["taxonomy", "term"]
   [[module.mounts]]
     source = "v2/assets"
     target = "assets"
+  # lightgallery (foto a tutto schermo): la copia già presente nel tema LoveIt
+  [[module.mounts]]
+    source = "themes/LoveIt/assets/lib/lightgallery"
+    target = "assets/lib/lightgallery"
   # avatar della home: ridimensionato da Hugo (WebP, senza EXIF)
   [[module.mounts]]
     source = "static/images/avatar.jpg"
