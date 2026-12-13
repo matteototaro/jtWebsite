@@ -149,7 +149,7 @@ img { max-width: 100%; height: auto; display: block; }
 }
 .hero-name {
   margin: 0;
-  font-size: clamp(64px, 14vw, 220px);
+  font-size: clamp(51px, 11.2vw, 176px);
   line-height: 0.84;
   font-weight: 600;
   letter-spacing: -0.05em;
