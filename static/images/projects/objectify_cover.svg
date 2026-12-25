@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000" role="img" aria-label="The self-portrait seen by the detector, with boxes: person 99%, phone 97%, ear 12%">
+<rect width="800" height="1000" fill="#ff7a00"/>
+
+  <rect width="800" height="1000" fill="#ff9a1f"/>
+  <path d="M0 610H800V1000H0Z" fill="#e8232d"/>
+  <g fill="none" stroke="#111" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M0 610H800"/>
+    <!-- raggi attorno alla testa -->
+    <path d="M430 28V62M318 38L330 72M542 38L530 72M640 92L614 118M700 178L664 194M728 280L690 284"/>
+    <!-- vortici alla Notte stellata -->
+    <path d="M742 420c-46-22-78 34-40 54 28 14 50-22 26-32"/>
+    <path d="M752 690c-46-20-76 34-38 52 26 12 48-20 24-30"/>
+  </g>
+  <!-- braccio che tiene il telefono (dietro il cappotto) -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M250 900C130 930 104 800 128 560" stroke="#111" stroke-width="116"/>
+    <path d="M250 900C130 930 104 800 128 560" stroke="#00a35c" stroke-width="84"/>
+  </g>
+  <g fill="none" stroke="#111" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <!-- cappotto -->
+    <path d="M150 1010C150 850 220 770 340 750H510C650 765 730 850 740 1010Z" fill="#00a35c"/>
+    <path d="M345 752L430 880L510 752" fill="#fff"/>
+    <path d="M430 880V1010"/>
+    <path d="M610 850l34 26M630 910l38 20M560 900l30 28M560 960l34 22M660 965l30 14"/>
+    <!-- collo -->
+    <path d="M362 660V764L430 850L494 764V660Z" fill="#ffd3a1"/>
+    <!-- orecchio sano, a sinistra -->
+    <path d="M274 420c-56-22-72 84-4 96" fill="#ffd3a1"/>
+    <!-- viso -->
+    <path d="M270 300C262 420 268 560 320 640C360 700 390 716 430 716C470 716 502 700 540 640C592 560 598 420 590 300Z" fill="#ffd3a1"/>
+  </g>
+  <!-- benda: gira sotto il mento e copre l'orecchio destro -->
+  <g fill="none" stroke-linecap="butt" stroke-linejoin="round">
+    <path d="M578 320C590 480 572 590 526 656C490 706 462 722 430 722C396 722 366 706 334 660C296 604 280 520 276 320" stroke="#111" stroke-width="82"/>
+    <path d="M578 320C590 480 572 590 526 656C490 706 462 722 430 722C396 722 366 706 334 660C296 604 280 520 276 320" stroke="#fff" stroke-width="52"/>
+  </g>
+  <g fill="none" stroke="#111" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="532" y="396" width="112" height="146" rx="34" fill="#fff" transform="rotate(6 588 469)"/>
+    <path d="M566 440l44 52M612 442l-50 50" stroke="#e8232d" stroke-width="14"/>
+    <path d="M534 594l40 26M494 648l30 34M326 594l-34 24M368 648l-26 32" stroke-width="10"/>
+    <!-- barba e baffi -->
+    <path d="M322 520C330 610 370 676 430 676C490 676 524 610 532 520C500 546 470 520 430 520C390 520 356 546 322 520Z" fill="#ff5a1f"/>
+    <path d="M360 580l12 22M394 622l8 22M432 632v22M470 620l-8 22M500 578l-12 22" stroke-width="12"/>
+    <path d="M388 572q42 26 84 0" fill="#fff"/>
+    <!-- naso -->
+    <path d="M434 392C430 440 404 470 408 486C414 502 446 502 456 488"/>
+    <!-- occhi -->
+    <ellipse cx="362" cy="410" rx="36" ry="28" fill="#fff"/>
+    <ellipse cx="500" cy="410" rx="36" ry="28" fill="#fff"/>
+    <path d="M318 356L396 366M544 350L466 366" stroke-width="20"/>
+  </g>
+  <circle cx="354" cy="410" r="14" fill="#111"/><circle cx="492" cy="410" r="14" fill="#111"/>
+  <g fill="none" stroke="#111" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <!-- cappello di pelo -->
+    <path d="M262 262C250 150 330 92 430 92C530 92 610 150 598 262Z" fill="#1769d2"/>
+    <path d="M226 270C226 236 260 232 280 240C300 220 330 222 346 238C368 218 400 220 416 238C438 218 470 220 486 238C506 220 540 220 556 240C590 226 632 240 632 274C640 318 606 338 580 326C560 344 530 342 514 328C494 346 460 346 444 330C424 346 390 346 374 330C354 346 320 344 304 328C276 342 226 322 226 270Z" fill="#111"/>
+    <path d="M270 272l12 26M330 268l8 28M392 268l4 28M456 268v28M518 268l-6 28M578 270l-10 26" stroke="#fff" stroke-width="10"/>
+    <path d="M350 140l12 34M430 126v36M510 140l-12 34" stroke-width="12"/>
+  </g>
+  <g fill="none" stroke="#111" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M78 570L176 578" />
+    <path d="M84 700l30 4M88 760l30-2" stroke-width="12"/>
+    <path d="M86 560C70 520 80 480 120 480C166 480 184 520 172 568Z" fill="#ffd3a1"/>
+    <rect x="66" y="270" width="124" height="226" rx="22" fill="#ffd60a" transform="rotate(-6 128 383)"/>
+    <circle cx="106" cy="322" r="17" fill="#fff"/>
+    <path d="M72 470q-26 6-16 30q16 14 48 4M184 452q26 4 22 28q-12 20-44 16" fill="#ffd3a1"/>
+    <!-- raggi del flash -->
+    <path d="M108 244V206M58 256L34 226M172 236L194 206M42 316L14 312"/>
+  </g>
+<g fill="none" stroke="#111" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" ><rect x="212" y="84" width="440" height="660"/></g>
+<rect x="212" y="84" width="440" height="660" fill="none" stroke="#ffd60a" stroke-width="12"/><g fill="none" stroke="#111" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" ><rect x="212" y="26" width="300" height="58" fill="#ffd60a"/></g>
+<text x="228" y="68" font-family="Inter, Arial, Helvetica, sans-serif" font-weight="800" font-size="38" textLength="268" lengthAdjust="spacingAndGlyphs" fill="#111">PERSON 99%</text>
+<g fill="none" stroke="#111" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" ><rect x="520" y="382" width="180" height="176"/></g>
+<rect x="520" y="382" width="180" height="176" fill="none" stroke="#fff" stroke-width="12"/><g fill="none" stroke="#111" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" ><rect x="520" y="558" width="236" height="58" fill="#fff"/></g>
+<text x="536" y="600" font-family="Inter, Arial, Helvetica, sans-serif" font-weight="800" font-size="38" textLength="204" lengthAdjust="spacingAndGlyphs" fill="#111">EAR? 12%</text>
+<g fill="none" stroke="#111" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" ><rect x="40" y="250" width="176" height="262"/></g>
+<rect x="40" y="250" width="176" height="262" fill="none" stroke="#7fd1ff" stroke-width="12"/><g fill="none" stroke="#111" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" ><rect x="16" y="192" width="250" height="58" fill="#7fd1ff"/></g>
+<text x="32" y="234" font-family="Inter, Arial, Helvetica, sans-serif" font-weight="800" font-size="38" textLength="218" lengthAdjust="spacingAndGlyphs" fill="#111">PHONE 97%</text>
+</svg>

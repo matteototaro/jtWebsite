@@ -14,6 +14,8 @@ tags: ["javascript", "graphics"]
 toc: false
 lightgallery: true
 autoGallery: false
+featuredImagePreview: "/images/projects/autostereograms_cover.svg"
+cover: "/images/projects/autostereograms_cover.svg"
 linkToMarkdown: false
 share:
   enable: false

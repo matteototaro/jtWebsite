@@ -7,6 +7,8 @@ author: "Matteo Totaro"
 authorLink: "https://mtotaro.com/about"
 description: "Real-time object detection"
 license: "©2026 Matteo Totaro"
+featuredImagePreview: "/images/projects/objectify_cover.svg"
+cover: "/images/projects/objectify_cover.svg"
 
 # SEO
 keywords: ["object detection", "tensorflow", "machine learning", "webcam"]
@@ -24,3 +26,5 @@ share:
 {{< video-container >}}
 
 {{< typeit tag=h4 >}} Enjoy {{< /typeit >}}
+
+> **Made with the help of Claude**, Anthropic's AI assistant. Just for fun, nothing more.

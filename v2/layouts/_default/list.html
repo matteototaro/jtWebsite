@@ -4,8 +4,13 @@
 <section class="wrap section-head">
   <h1 class="display">{{ $name }}</h1>
   <p class="section-note">{{ $note }}<span class="count">{{ len .RegularPages }} {{ cond (eq (len .RegularPages) 1) "post" "posts" }}</span></p>
+  {{- /* lista / griglia a 3 colonne: la scelta è salvata da theme.js. L'icona mostra la vista a cui si passa */}}
+  <button class="view-toggle" type="button" aria-label="Switch list / grid view" title="List / grid">
+    <svg class="to-grid" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M3 3h5v5H3zM9.5 3h5v5h-5zM16 3h5v5h-5zM3 9.5h5v5H3zM9.5 9.5h5v5h-5zM16 9.5h5v5h-5zM3 16h5v5H3zM9.5 16h5v5h-5zM16 16h5v5h-5z"/></svg>
+    <svg class="to-list" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M3 4h18v3H3zM3 10.5h18v3H3zM3 17h18v3H3z"/></svg>
+  </button>
 </section>
-<section class="wrap">
+<section class="wrap posts">
   {{ partial "v2-grid.html" .RegularPages.ByDate.Reverse }}
 </section>
 {{ end }}

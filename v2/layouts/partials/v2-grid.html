@@ -1,4 +1,5 @@
 {{- /* Griglia di post: 3 colonne su PC, 2 su tablet, 1 su telefono.
+       Nelle pagine di sezione il tasto lista / griglia la cambia (v2.css, .posts).
        Riceve una lista di pagine, oppure dict "pages" <lista> "label" true
        per mostrare sopra il titolo la sezione (Photos / Analog / Projects). */ -}}
 {{- $pages := . -}}{{- $label := false -}}
@@ -8,7 +9,9 @@
   {{- $p := . -}}
   <li>
     <a class="card" href="{{ .RelPermalink }}">
-      <span class="card-img">{{ partial "v2-cover.html" . }}</span>
+      {{- with partial "v2-cover.html" . | strings.TrimSpace }}
+      <span class="card-img">{{ . | safeHTML }}</span>
+      {{- end }}
       {{- if $label }}
       {{- range site.Params.sections }}{{ if eq .key $p.Section }}<span class="card-section">{{ .name }}</span>{{ end }}{{ end }}
       {{- end }}

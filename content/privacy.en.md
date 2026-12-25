@@ -29,7 +29,8 @@ e-mail address linked on the home page.
   which therefore receives your IP address when it delivers the images.
   See [Cloudinary's privacy policy](https://cloudinary.com/privacy).
 - **No cookies, no local storage for tracking.** The site only stores your
-  light/dark theme choice in your browser, which never leaves your device.
+  light/dark theme and list/grid view choices in your browser. They never
+  leave your device.
 
 - **Objectify demo.** The object-detection demo runs entirely in your
   browser: camera images never leave your device. Only if you press

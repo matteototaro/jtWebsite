@@ -226,6 +226,14 @@ img { max-width: 100%; height: auto; display: block; }
   margin-bottom: 32px;
 }
 .section-note { margin: 0; max-width: 280px; font-size: 14px; color: var(--muted); }
+.section-head .display { margin-right: auto; }
+/* telefono: titolo, sottotitolo e tasto sempre sulla stessa riga */
+@media (max-width: 700px) {
+  .section-head { flex-wrap: nowrap; align-items: center; gap: 10px; }
+  .section-head .display { font-size: clamp(30px, 10vw, 64px); }
+  .section-note { font-size: 12.5px; line-height: 1.3; }
+  .section-head .count { font-size: 12px; }
+}
 .count { display: block; margin-top: 4px; color: var(--fg); font-weight: 500; text-transform: uppercase; font-size: 13px; letter-spacing: 0.04em; }
 
 /* ---------- griglia dei post ---------- */
@@ -252,17 +260,6 @@ img { max-width: 100%; height: auto; display: block; }
 }
 .card:hover .card-img img { transform: scale(1.03); }
 .card:hover { color: inherit; }
-.card-empty {
-  display: flex;
-  align-items: flex-end;
-  height: 100%;
-  padding: 18px;
-  font-size: clamp(28px, 3vw, 44px);
-  line-height: 0.95;
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  text-transform: uppercase;
-}
 .card-meta {
   display: flex;
   justify-content: space-between;
@@ -277,6 +274,49 @@ img { max-width: 100%; height: auto; display: block; }
 
 @media (max-width: 1100px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 700px)  { .grid { grid-template-columns: 1fr; } }
+
+/* ---------- tasto lista / griglia (solo pagine di sezione) ---------- */
+.view-toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 -11px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.view-toggle:hover { color: var(--muted); }
+/* icona della vista a cui si passa: su PC si parte dalla griglia, su telefono dalla lista */
+.view-toggle .to-grid { display: none; }
+:root[data-view="list"] .view-toggle .to-grid { display: block; }
+:root[data-view="list"] .view-toggle .to-list { display: none; }
+@media (max-width: 700px) {
+  :root:not([data-view]) .view-toggle .to-grid { display: block; }
+  :root:not([data-view]) .view-toggle .to-list { display: none; }
+}
+
+/* griglia 3xN scelta con il tasto: tre colonne anche su telefono */
+:root[data-view="grid"] .posts .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 700px) {
+  :root[data-view="grid"] .posts .grid { gap: 20px 8px; }
+  :root[data-view="grid"] .posts .card-meta { display: block; margin-top: 6px; padding-top: 6px; }
+  :root[data-view="grid"] .posts .card-title { display: block; font-size: clamp(10.5px, 3.3vw, 13px); line-height: 1.25; }
+  :root[data-view="grid"] .posts .card-meta time { font-size: 10px; }
+}
+/* lista su schermi larghi: una riga per post, miniatura a sinistra.
+   Su telefono la lista è quella di sempre: una foto grande per riga. */
+@media (min-width: 701px) {
+  :root[data-view="list"] .posts .grid { grid-template-columns: 1fr; gap: 0; }
+  :root[data-view="list"] .posts .card { display: flex; align-items: center; gap: 24px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  :root[data-view="list"] .posts .card-img { flex: none; width: 96px; }
+  :root[data-view="list"] .posts .card-meta { flex: 1; margin: 0; padding: 0; border: 0; }
+  :root[data-view="list"] .posts .card-title { font-size: 26px; letter-spacing: -0.02em; }
+}
 
 /* ---------- singolo post ---------- */
 .post-head { padding-top: clamp(28px, 6vh, 72px); padding-bottom: 40px; }
@@ -310,6 +350,7 @@ img { max-width: 100%; height: auto; display: block; }
 /* foto (shortcode gallery-image e post a cartella) */
 .gallery-figure { margin: 0 0 clamp(24px, 4vw, 56px); }
 .gallery-figure a { display: block; }
+.figure-narrow { max-width: 520px; }   /* schemi piccoli: mai ingranditi oltre la misura vera */
 .prose p > a.lightgallery { display: block; width: fit-content; }
 .gallery-figure img {
   width: 100%;

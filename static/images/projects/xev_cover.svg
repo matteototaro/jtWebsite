@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000" role="img" aria-label="A red electric sports car, a heart with a heartbeat trace and a life bar">
+<rect width="800" height="1000" fill="#1769d2"/>
+<g fill="none" stroke="#111" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" ><path d="M160 551L106 536"/><path d="M193 480L146 449"/><path d="M246 423L212 379"/></g>
+<g fill="none" stroke="#111" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" ><path d="M554 423L588 379"/><path d="M607 480L654 449"/><path d="M640 551L694 536"/></g>
+<g fill="none" stroke="#111" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" ><path d="M635 706L688 725"/><path d="M607 760L654 791"/></g>
+<g fill="none" stroke="#111" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" ><path d="M193 760L146 791"/><path d="M165 706L112 725"/></g>
+<g fill="none" stroke="#111" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" ><path d="M400 842C250 740 182 650 200 560C220 470 340 450 400 552C460 450 580 470 600 560C618 650 550 740 400 842Z" fill="#ff7a00"/></g>
+<path d="M30 654H270L306 600L344 720L396 540L446 764L486 654H770" fill="none" stroke="#111" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 654H270L306 600L344 720L396 540L446 764L486 654H770" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="none" stroke="#111" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" ><path d="M30 344H770"/></g>
+<g transform="translate(66 90) scale(0.96)"><g fill="none" stroke="#111" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" ><path d="M66 66L82 108"/><path d="M8 60H108" stroke-width="26"/>
+<path d="M26 204C10 180 10 140 24 120C60 104 120 104 168 100C226 56 286 34 366 34C440 36 490 66 540 104C622 110 690 134 706 176C710 196 704 204 690 204Z" fill="#e8232d"/>
+<path d="M226 104C264 74 306 62 344 62V104ZM382 62C424 66 456 84 480 106L382 104Z" fill="#fff"/>
+<path d="M606 138L664 152L618 160Z" fill="#ffd60a" stroke-width="10"/>
+<path d="M230 150H292M236 172H278" stroke-width="10"/>
+<circle cx="152" cy="204" r="56" fill="#111"/><circle cx="574" cy="204" r="56" fill="#111"/></g>
+<circle cx="152" cy="204" r="24" fill="#fff"/><circle cx="574" cy="204" r="24" fill="#fff"/><path transform="translate(384 158) scale(0.62)" d="M20 -62L-48 8H-6L-22 62L48 -14H6Z" fill="#ffd60a" stroke="#111" stroke-width="16.1" stroke-linejoin="round"/>
+</g>
+<g fill="none" stroke="#111" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" ><rect x="186" y="900" width="86" height="56" fill="#00a35c"/><rect x="272" y="900" width="86" height="56" fill="#00a35c"/><rect x="358" y="900" width="86" height="56" fill="#ffd60a"/><rect x="444" y="900" width="86" height="56" fill="#fff"/><rect x="530" y="900" width="86" height="56" fill="#fff"/></g>
+</svg>

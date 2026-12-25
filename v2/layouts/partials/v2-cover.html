@@ -1,10 +1,11 @@
 {{- /*
   Riquadro di copertina di un post: la PRIMA foto del post, ritagliata 4:5.
   Ordine di ricerca:
+    0) cover nel front matter: un file scelto apposta, non mostrato nel post
     1) post a cartella: la prima immagine della cartella (per nome file)
     2) il primo {{< gallery-image src="..." >}} del testo
     3) featuredImagePreview nel front matter
-  Nessuna foto: riquadro con il solo titolo.
+  Nessuna foto: nessun riquadro, nella griglia resta solo il titolo.
 */ -}}
 {{- $p := . -}}
 {{- $cloud := "https://res.cloudinary.com/matteototaro/image/upload/" -}}
@@ -12,7 +13,9 @@
 {{- $src := "" -}}
 {{- $srcset := "" -}}
 
-{{- with $p.Resources.ByType "image" -}}
+{{- with $p.Params.cover }}{{ $src = . }}{{ end -}}
+
+{{- with cond (eq $src "") ($p.Resources.ByType "image") nil -}}
   {{- $img := index (sort . "Name") 0 -}}
   {{- if ne $img.MediaType.SubType "svg" -}}
     {{- $img = $img.Filter images.AutoOrient -}}
@@ -61,6 +64,4 @@
 
 {{- if $src -}}
 <img src="{{ $src }}"{{ with $srcset }} srcset="{{ . }}" sizes="{{ $sizes }}"{{ end }} alt="" width="900" height="1125" loading="lazy" decoding="async">
-{{- else -}}
-<span class="card-empty" aria-hidden="true">{{ $p.Title }}</span>
 {{- end -}}

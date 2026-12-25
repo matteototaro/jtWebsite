@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1060" width="720" height="1060" role="img" aria-label="The model: module data and drive profile give the power loss; power loss and thermal network feed each other and give the junction temperature; the rainflow algorithm turns it into cycles; the fatigue analysis gives the lifetime" font-family="Inter, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#111"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#e8232d"/></marker>
+  </defs>
+  <rect width="720" height="1060" fill="#fff"/>
+  <!-- ingressi -->
+  <g fill="#f1f1f1">
+    <rect x="40" y="40" width="305" height="104"/><rect x="375" y="40" width="305" height="104"/>
+  </g>
+  <!-- blocchi -->
+  <g fill="#fff" stroke="#111" stroke-width="2.5">
+    <rect x="170" y="226" width="380" height="84"/>
+    <rect x="170" y="420" width="380" height="84"/>
+    <rect x="110" y="584" width="500" height="104"/>
+    <rect x="110" y="752" width="500" height="104"/>
+  </g>
+  <rect x="110" y="926" width="500" height="94" fill="#111"/>
+  <!-- frecce -->
+  <g fill="none" stroke="#111" stroke-width="2.5">
+    <path d="M192 144V185H300V222" marker-end="url(#f)"/><path d="M528 144V185H420V222" marker-end="url(#f)"/>
+    <path d="M300 310V416" marker-end="url(#f)"/>
+    <path d="M420 420V314" stroke="#e8232d" marker-end="url(#r)"/>
+    <path d="M360 504V580" marker-end="url(#f)"/><path d="M360 688V748" marker-end="url(#f)"/><path d="M360 856V922" marker-end="url(#f)"/>
+  </g>
+  <g fill="#111" font-size="23" font-weight="600">
+    <text x="62" y="84">Module data</text><text x="397" y="84">Inverter profile</text>
+    <g text-anchor="middle"><text x="360" y="276">Power loss</text><text x="360" y="470">Thermal network, Z<tspan font-size="16" dy="6">th</tspan></text></g>
+    <text x="136" y="630">Junction temperature</text><text x="136" y="798">Rainflow algorithm</text>
+    <text x="136" y="968" fill="#fff">Fatigue analysis</text>
+  </g>
+  <g fill="#5c5c5c" font-size="18">
+    <text x="62" y="116">E<tspan font-size="13" dy="4">on</tspan><tspan dy="-4">, E</tspan><tspan font-size="13" dy="4">off</tspan><tspan dy="-4">, R</tspan><tspan font-size="13" dy="4">DS,on</tspan></text>
+    <text x="397" y="116">speed, torque, current, voltage</text>
+    <text x="282" y="370" text-anchor="end">heat, P(t)</text>
+    <text x="438" y="359" fill="#c8102e">temperature, ΔT(t)</text>
+    <text x="438" y="382" fill="#c8102e" font-size="15">hotter chip, more losses</text>
+    <text x="136" y="660">T<tspan font-size="13" dy="4">j</tspan><tspan dy="-4">(t), over the whole drive</tspan></text>
+    <text x="136" y="828">counts cycles: ΔT, N, Δt</text>
+    <text x="136" y="996" fill="#cfcfcf">damage and lifetime</text>
+  </g>
+  <!-- simboli: traccia di temperatura, cicli contati, crepa -->
+  <g fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M424 660L444 628L460 646L486 606L508 652L528 626L548 664L574 612L586 630" stroke="#e8232d"/>
+    <path d="M440 828V778M472 828V796M504 828V806M536 828V813M568 828V818" stroke="#1769d2" stroke-width="18" stroke-linecap="butt"/>
+    <path d="M430 828H580" stroke="#111" stroke-width="2.5"/>
+    <path d="M430 973H486L500 950L520 996L534 973H582" stroke="#ffd60a"/>
+  </g>
+</svg>

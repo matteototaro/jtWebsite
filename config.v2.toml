@@ -14,7 +14,7 @@ disableKinds = ["taxonomy", "term"]
 [params]
   email = "tmatteos@gmail.com"
   github = "https://github.com/matteototaro"
-  bio = "My space on the web, where creativity flows."
+  bio = "My space on the web, where I let creativity flow"
   place = "Reggio Emilia, Italy"
   # nome mostrato per ogni sezione, nell'ordine del menu
   [[params.sections]]
